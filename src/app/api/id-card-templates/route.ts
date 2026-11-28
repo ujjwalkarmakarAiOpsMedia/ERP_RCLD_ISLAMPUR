@@ -14,7 +14,7 @@ const field = z.object({
 });
 const bodySchema = z.object({
   key: z.string().regex(/^[a-z0-9-]{2,50}$/), name: z.string().min(2).max(100),
-  courseMatcher: z.string().min(2).max(100), background: z.string().min(1).max(180),
+  courseMatcher: z.string().min(2).max(100), background: z.string().regex(/^\\/assets\\/icardtemplates\\/[A-Za-z0-9%._ -]+$/, "Template background must be an institute asset."),
   width: z.number().int().min(300).max(2400), height: z.number().int().min(500).max(3600),
   photo: z.object({x:z.number().min(0).max(100),y:z.number().min(0).max(100),width:z.number().min(1).max(100),height:z.number().min(1).max(100)}),
   fields: z.array(field).max(30), active: z.boolean()
