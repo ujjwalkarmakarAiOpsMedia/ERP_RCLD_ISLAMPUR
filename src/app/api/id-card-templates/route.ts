@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 import mongoose from "mongoose";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
@@ -24,7 +26,34 @@ export async function GET() {
     const user = await requireUser();
     await connectToDatabase();
     const templates = await IdCardTemplate.find(user.role === "SUPER_ADMIN" ? {} : {active:true}).sort({name:1}).lean();
-    return NextResponse.json({items: templates.map(t=>({...t,id:String(t._id)}))});
+    const directory = path.join(process.cwd(), "public", "assets", "icardtemplates");
+    const files = (await readdir(directory, { withFileTypes: true }))
+      .filter(entry => entry.isFile() && /\\.(jpe?g|png|webp)$/i.test(entry.name))
+      .map(entry => entry.name)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+    const builtIn = files.map((file, index) => {
+      const normalized = file.toUpperCase();
+      const semester = normalized.match(/SEM[- ]?(\\d+)/);
+      const robotics = normalized.match(/ROBOTICS\\s+(1ST|2ND|3RD)/);
+      const isSchool = normalized.includes("SCHOOL COURSE");
+      const isDiploma = normalized.includes("DIPLOMA");
+      const semesterNumber = semester ? Number(semester[1]) : 0;
+      const roboticsYear = robotics ? ({ "1ST": 1, "2ND": 2, "3RD": 3 } as Record<string, number>)[robotics[1]] : 0;
+      const key = semesterNumber ? `cfk-sm-${semesterNumber}` : roboticsYear ? `robotics-${roboticsYear}` : isSchool ? "school-course" : isDiploma ? "diploma" : `asset-${index + 1}`;
+      const name = semesterNumber ? `Coding for Kids — SM ${semesterNumber}` : roboticsYear ? `Robotics ${roboticsYear} Year` : isSchool ? "School Course" : isDiploma ? "Diploma / Other Courses" : file.replace(/\\.[^.]+$/, "");
+      const courseMatcher = semesterNumber ? `SM ${semesterNumber}` : roboticsYear ? `ROBOTICS ${roboticsYear} YEAR` : isSchool ? "SCHOOL COURSE" : "*";
+      return { key, name, courseMatcher, background: `/assets/icardtemplates/${encodeURIComponent(file)}`, width: 638, height: 1011, photo: { x: 9, y: 27, width: 28, height: 28 }, fields: [], active: true };
+    });
+    const savedByKey = new Map(templates.map(template => [template.key, template]));
+    const items = builtIn.map(base => {
+      const saved = savedByKey.get(base.key);
+      return saved ? { ...base, ...saved, background: base.background, id: String(saved._id) } : base;
+    });
+    const builtInKeys = new Set(builtIn.map(template => template.key));
+    for (const saved of templates) {
+      if (!builtInKeys.has(saved.key)) items.push({ ...saved, id: String(saved._id) });
+    }
+    return NextResponse.json({items});
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return NextResponse.json({error:message==="UNAUTHENTICATED"?"Authentication required.":"Unable to load ID card templates."},{status:message==="UNAUTHENTICATED"?401:500});
