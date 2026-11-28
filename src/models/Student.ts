@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Model, type InferSchemaType } from "mongoose";
 const studentSchema=new Schema({
   studentNumber:{type:String,unique:true,sparse:true,index:true},
+  idCardNumber:{type:String,trim:true,unique:true,sparse:true,index:true},
   fullName:{type:String,required:true,trim:true,maxlength:160,index:true},
   dateOfBirth:{type:Date},
   gender:{type:String,enum:["M","F","OTHER","UNSPECIFIED"],default:"UNSPECIFIED"},
