@@ -10,16 +10,22 @@ Institute operations ERP for RCLD Islampur, Islampur, West Bengal, India.
 - Vercel for first testing; Hostinger Node.js Web Hosting as the later hosting target
 - Single Git branch: `main`
 
-## Current delivery status
-The repository contains the application foundation and an initial staff authentication milestone. The sign-in API uses bcrypt password hashes, signed HTTP-only sessions, database-backed account status/session-version checks, and a one-time CLI bootstrap for the first Super Admin. Employee and Super Admin roles are loaded from MongoDB, never trusted from the browser. The dashboard is a real protected route but its operational modules are still under implementation; it deliberately does not show invented KPIs.
+## Implemented foundation
+- Staff login/logout API, bcrypt password hashing, signed HTTP-only sessions and database-backed session-version checks.
+- Super Admin and Employee roles; actual role is resolved from MongoDB, never from a browser selection.
+- One-time Super Admin CLI bootstrap.
+- Protected dashboard and permission helper.
+- Student, StudentIdentifier, Enrollment and append-only FeeLedgerEntry schemas.
+- Permission-protected, paginated student listing API and database-backed Students screen.
 
-**This is not yet a complete ERP or production release.** Student/admission workflows, historical Excel reconciliation, fees/finance ledger, course/batch scheduling, attendance, employee administration UI, reports, ID-card studio, audit trail, MFA/password reset and end-to-end tests remain outstanding. Do not import or operate on live student/financial records until these are implemented and tested.
+## Not yet a complete ERP
+Admission create/edit, Student 360 detail, historical Excel import/reconciliation, fee collection and receipts, course/batch scheduling, attendance, employee administration UI, ID-card studio, reports, audit event coverage, MFA/password reset and end-to-end tests remain outstanding. The dashboard intentionally avoids sample/fabricated KPIs. Do not use live student/financial data until import, finance and security workflows have been tested.
 
 ## Setup
-1. Install Node.js 20.9 or later.
-2. Copy `.env.example` to `.env.local` and set `MONGODB_URI` and a cryptographically random `AUTH_SECRET` of at least 32 characters.
+1. Use Node.js 20.9 or later.
+2. Copy `.env.example` to `.env.local`; set `MONGODB_URI` and a cryptographically random `AUTH_SECRET` of at least 32 characters.
 3. Run `npm install`.
-4. Set `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` (minimum 12 characters) in the private shell environment, then run `npm run bootstrap:admin` exactly once. Remove those bootstrap variables afterwards.
+4. Set `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` (minimum 12 characters) in a private shell environment, then run `npm run bootstrap:admin` exactly once. Remove these variables afterwards.
 5. Run `npm run dev`; open `/login`.
 
 Never commit secrets, database dumps or student data. Restrict MongoDB credentials to the application database and enable backups.

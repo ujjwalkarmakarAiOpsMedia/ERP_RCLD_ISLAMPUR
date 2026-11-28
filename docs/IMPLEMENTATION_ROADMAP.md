@@ -18,33 +18,33 @@ Next.js App Router, TypeScript strict mode, MongoDB/Mongoose, Cloudinary, ExcelJ
 - [x] Signed HTTP-only session cookie and logout endpoint
 - [x] Database-backed user/session validation and role-aware server helper
 - [x] Login endpoint with generic failures and MongoDB-backed lockout window
-- [x] Dashboard route guard and functional login/dashboard UI
-- [ ] Automated auth tests, CSRF/origin hardening, MFA and password reset
-- [ ] Admin UI for employee management and permission assignment
+- [x] Dashboard route guard and functional sign-in UI
+- [ ] Automated auth tests, CSRF/origin hardening, MFA/password reset and employee admin UI
 
-### 2. Student identity, admissions and import
-- [ ] Student, Identifier and Enrollment models
-- [ ] Student 360 profile and admission workflow
-- [ ] Excel import wizard, source provenance, duplicate review and unmatched payment queue
-- [ ] Historical admission/payment migration with reconciliation
+### 2. Student and finance domain foundation (schemas committed; workflows pending)
+- [x] Canonical Student schema with personal/contact/source provenance fields
+- [x] Separate multi-code StudentIdentifier schema
+- [x] Enrollment schema with course/batch snapshots and registration code
+- [x] Append-only FeeLedgerEntry schema in integer paise with source row/file provenance
+- [x] Permission-protected student list API and database-backed student list screen
+- [ ] Manual admission and student create/edit workflows
+- [ ] Student 360 detail page, code lookup, linked transaction history
+- [ ] Excel import wizard, duplicate review, unmatched payment queue and reconciliation
+- [ ] Ledger posting/receipt workflow, reversals and daily collection reports
 
-### 3. Fees and finance
-- [ ] Integer-paise immutable fee ledger, receipt snapshots and enrollment balances
-- [ ] Discounts, refunds, audited adjustments, daily collection and finance reports
-
-### 4. Courses, batches and attendance
+### 3. Courses, batches and attendance
 - [ ] Course/subject/chapter, batch/series/schedule, faculty allocation and attendance
 - [ ] Employee directory, attendance and leave
 
-### 5. ID card studio
+### 4. ID card studio
 - [ ] Classify supplied templates, visual editor, versioned layouts and course assignment
 - [ ] Single/bulk JPG generation and reprint history
 
-### 6. Institute operations
+### 5. Institute operations
 - [ ] Expenses/accounts, CRM/tasks, exams/results/certificates, reports/exports
 - [ ] Feature-flagged Student/Guardian portal and permission-scoped AI tools
 
-### 7. Release readiness
+### 6. Release readiness
 - [ ] End-to-end, authorization, import and finance tests
 - [ ] Accessibility/responsive checks, Vercel smoke test and Hostinger plan-specific verification
 - [ ] Backup/restore drill, monitoring and release notes
@@ -53,4 +53,4 @@ Next.js App Router, TypeScript strict mode, MongoDB/Mongoose, Cloudinary, ExcelJ
 "Complete the project end to end now." Continue implementing in the repository and report verified delivery status honestly. A feature is not complete merely because a screen or schema exists.
 
 ## Latest implementation
-Authentication foundation added: User and LoginAttempt models, login/logout/me APIs, bcrypt hashing, signed JWT cookie, database session-version check, route middleware, functional sign-in and a dashboard that intentionally avoids fabricated financial/admission KPIs. One-time Super Admin bootstrap script added. Dependency installation, lint, typecheck, build and runtime tests have not been run through the GitHub connector. Credentials and live MongoDB are required for execution.
+Authentication foundation and Student/Finance domain schemas are committed. Student listing is database-backed and permission-protected. Student identity and identifiers are separate; enrollments retain registration codes; fee ledger entries use integer paise and immutable append-only transaction semantics. Historical workbook import and reconciliation are not yet implemented. Dependency installation, lockfile generation, lint, typecheck, build and runtime tests have not been run through the GitHub connector.
