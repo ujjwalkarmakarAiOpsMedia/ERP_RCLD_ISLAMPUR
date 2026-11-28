@@ -8,11 +8,11 @@ const input=z.object({
   MONGODB_URI:z.string().min(1),
   SUPER_ADMIN_NAME:z.string().trim().min(2).max(120),
   SUPER_ADMIN_EMAIL:z.string().email().transform(v=>v.toLowerCase()),
-  SUPER_ADMIN_PASSWORD:z.string().min(12).max(200)
+  SUPER_ADMIN_PASSWORD:z.string().min(8).max(200)
 });
 async function main(){
   const parsed=input.safeParse(process.env);
-  if(!parsed.success){ console.error("Set MONGODB_URI, SUPER_ADMIN_NAME, SUPER_ADMIN_EMAIL and a SUPER_ADMIN_PASSWORD of at least 12 characters."); process.exitCode=1; return; }
+  if(!parsed.success){ console.error("Set MONGODB_URI, SUPER_ADMIN_NAME, SUPER_ADMIN_EMAIL and a SUPER_ADMIN_PASSWORD of at least 8 characters."); process.exitCode=1; return; }
   await mongoose.connect(parsed.data.MONGODB_URI);
   try {
     const existing=await User.exists({role:"SUPER_ADMIN"});
