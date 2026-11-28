@@ -17,7 +17,16 @@ const defaults:CardField[]=[
  {key:"phone",label:"Mobile number",x:8,y:81,width:84,fontSize:11,color:"#111827",weight:"normal",align:"center",visible:true},
  {key:"idCardNumber",label:"ID card number",x:8,y:86,width:84,fontSize:10,color:"#111827",weight:"normal",align:"center",visible:true}
 ];
-function choose(course:string,list:CardTemplate[]){const text=course.toUpperCase().replace(/SEMESTER|SEM\.?/g,"SM").replace(/\s+/g," ").trim();if(text.includes("SCHOOL COURSE"))return list.find(x=>x.key==="school-course")||list[list.length-1];if(text.includes("ROBOTICS")){const year=text.includes("3")?"3":text.includes("2")?"2":"1";return list.find(x=>x.key==="robotics-"+year)||list[list.length-1];}const m=text.match(/SM\s*([1-6]|I{1,3}|IV|V|VI)/);if(m){const raw=m[1];const n=/^\d$/.test(raw)?Number(raw):({I:1,II:2,III:3,IV:4,V:5,VI:6} as Record<string,number>)[raw]||0;return list.find(x=>x.key==="cfk-sm-"+n)||list[list.length-1];}return list.find(x=>x.key==="diploma")||list[list.length-1];}
+function choose(course:string,list:CardTemplate[]){
+ const text=course.toUpperCase().replace(/SEMESTER|SEM\.?/g,"SM").replace(/\s+/g," ").trim();
+ const configured=list.find(t=>{if(!t.courseMatcher||t.courseMatcher==="*")return false;const matcher=t.courseMatcher.toUpperCase().trim();return new RegExp("(^|[^A-Z0-9])"+matcher.replace(/\s+/g,"\\s+")+"($|[^A-Z0-9])").test(text)});
+ if(configured)return configured;
+ if(text.includes("SCHOOL COURSE"))return list.find(x=>x.key==="school-course")||list[list.length-1];
+ if(text.includes("ROBOTICS")){const year=text.includes("3")?"3":text.includes("2")?"2":"1";return list.find(x=>x.key==="robotics-"+year)||list[list.length-1];}
+ const m=text.match(/SM\s*([1-6]|I{1,3}|IV|V|VI)/);
+ if(m){const raw=m[1];const n=/^\d$/.test(raw)?Number(raw):({I:1,II:2,III:3,IV:4,V:5,VI:6} as Record<string,number>)[raw]||0;return list.find(x=>x.key==="cfk-sm-"+n)||list[list.length-1];}
+ return list.find(x=>x.key==="diploma")||list[list.length-1];
+}
 export default function StudentICardRenderer({student}:Props){
  const canvas=useRef<HTMLCanvasElement>(null);const [list,setList]=useState<CardTemplate[]>(templates);const [chosen,setChosen]=useState("");const [status,setStatus]=useState("Preparing card preview…");const [cardNumber,setCardNumber]=useState(student.idCardNumber);
  useEffect(()=>{if(!cardNumber){fetch(window.location.pathname.replace(/^\\/dashboard\\/students\\/([^/]+)\\/id-card$/, "/api/students/$1/icard-number"),{method:"POST"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.idCardNumber)setCardNumber(data.idCardNumber)}).catch(()=>{})}},[cardNumber]);
