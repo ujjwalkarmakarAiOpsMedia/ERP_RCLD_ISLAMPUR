@@ -17,7 +17,8 @@ const norm=(s:unknown)=>String(s??"").toLowerCase().replace(/[._-]+/g," ").repla
 export function workbookSheets(buffer:Buffer,fileName:string){
  const wb=XLSX.read(buffer,{type:"buffer",cellDates:true});
  const sheets=wb.SheetNames.map(name=>{const rows=XLSX.utils.sheet_to_json<Record<string,unknown>>(wb.Sheets[name],{defval:"",raw:true});const headers=rows.length?Object.keys(rows[0]):[];return {name,headers,sampleRows:rows.slice(0,3),rows};});
- const has=(headers:string[],field:string)=>headers.some(h=>aliases[field]?.some(a=>norm(a)===norm(h)));\n const student=sheets.find(s=>has(s.headers,"St_Code")&&has(s.headers,"St_Name"))??sheets[0];
+ const has=(headers:string[],field:string)=>headers.some(h=>aliases[field]?.some(a=>norm(a)===norm(h)));
+ const student=sheets.find(s=>has(s.headers,"St_Code")&&has(s.headers,"St_Name"))??sheets[0];
  const payment=sheets.find(s=>s!==student&&has(s.headers,"Amt_Paid")&&has(s.headers,"MR_No"));
  const mapping=(headers:string[],fields:string[])=>Object.fromEntries(fields.map(field=>[field,headers.find(h=>aliases[field]?.some(a=>norm(a)===norm(h)))??""]));
  return {fileName,sheets:sheets.map(({rows,...meta})=>meta),studentSheet:student?.name??"",paymentSheet:payment?.name??"",studentMapping:mapping(student?.headers??[],STUDENT_FIELDS),paymentMapping:mapping(payment?.headers??[],PAYMENT_FIELDS),_rows:sheets};
