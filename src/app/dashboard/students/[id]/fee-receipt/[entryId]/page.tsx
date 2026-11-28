@@ -13,8 +13,8 @@ export default async function FeeReceiptPage({params}:{params:Promise<{id:string
  await connectToDatabase();
  const [student,entry]=await Promise.all([Student.findById(id).lean(),FeeLedgerEntry.findOne({_id:entryId,studentId:id}).lean()]);
  if(!student||!entry||entry.kind!=="PAYMENT")notFound();
- const [enrollment,allPayments]=await Promise.all([Enrollment.findOne({studentId:id,status:"ACTIVE"}).sort({createdAt:-1}).lean(),FeeLedgerEntry.find({studentId:id,kind:"PAYMENT",paidAt:{$lte:entry.paidAt}}).select("amountPaise").lean()]);
- const totalPaid=allPayments.reduce((s,x)=>s+x.amountPaise,0);
+ const [enrollment,allPayments]=await Promise.all([Enrollment.findOne({studentId:id,status:"ACTIVE"}).sort({createdAt:-1}).lean(),FeeLedgerEntry.find({studentId:id,kind:{$in:["PAYMENT","REFUND","REVERSAL"]},paidAt:{$lte:entry.paidAt}}).select("amountPaise").lean()]);
+ const totalPaid=allPayments.reduce((s,x)=>s+(x.kind==="PAYMENT"?x.amountPaise:x.kind==="REFUND"||x.kind==="REVERSAL"?-x.amountPaise:0),0);
  const mode=({CASH:"Cash",UPI:"UPI",BANK_TRANSFER:"Bank Transfer",CARD:"Card",CHEQUE:"Cheque",DD:"Demand Draft",OTHER:"Other",UNKNOWN:"Not recorded"} as Record<string,string>)[entry.paymentMethod]||entry.paymentMethod;
  return <main className="receipt-print"><div className="print-actions"><PrintButton label="Print fee receipt" /><a href={`/dashboard/students/${id}`}>Back to student</a></div><article className="receipt-sheet">
   <header><img className="receipt-logo" src="/assets/logo.png" alt="RCLD logo"/><div><h1>RASHTRIYA COMPUTER LITERACY DRIVE</h1><h2>STUDENT FEE RECEIPT</h2></div><aside><b>Payment Date</b><span>{new Date(entry.paidAt).toLocaleDateString("en-IN")}</span><b>Receipt No:</b><span>{entry.receiptNumber||"Not assigned"}</span></aside></header>
