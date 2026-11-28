@@ -15,5 +15,5 @@ export default async function StudentICardPage({params}:{params:Promise<{id:stri
   StudentIdentifier.findOne({studentId:student._id,isPrimary:true}).sort({createdAt:1}).lean(),
   Enrollment.findOne({studentId:student._id,status:"ACTIVE"}).sort({createdAt:-1}).lean()
  ]);
- return <StudentICardRenderer student={{name:student.fullName,photoUrl:student.photoUrl||"",registration:identifier?.code||enrollment?.registrationCode||student.studentNumber||"",course:enrollment?.courseNameSnapshot||"Course not assigned",phone:student.phoneNumbers?.[0]||"",guardian:student.fatherName||""}} />;
+ return <StudentICardRenderer student={{name:student.fullName,photoUrl:student.photoUrl||"",registration:identifier?.code||enrollment?.registrationCode||student.studentNumber||"",idCardNumber:student.idCardNumber||"",course:enrollment?.courseNameSnapshot||"Course not assigned",phone:student.phoneNumbers?.[0]||"",guardian:student.fatherName||""}} />;
 }
