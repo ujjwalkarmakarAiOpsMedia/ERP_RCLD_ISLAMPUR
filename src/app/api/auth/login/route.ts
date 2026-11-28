@@ -3,7 +3,7 @@ import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import User from "@/models/User";
-import LoginAttempt from "@/models/LoginAttempt";
+import LoginAttempt, { type LoginAttemptDocument } from "@/models/LoginAttempt";
 import { compare } from "bcryptjs";
 import { createHash } from "node:crypto";
 
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const identifier = body.data.identifier.toLowerCase();
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const key = createHash("sha256").update(`${ip}:${identifier}`).digest("hex");
-    const attempt = await LoginAttempt.findOne({ key }).lean();
+    const attempt = await LoginAttempt.findOne({ key }).lean<LoginAttemptDocument | null>();
     if (attempt?.lockedUntil && new Date(attempt.lockedUntil).getTime() > Date.now()) {
       return NextResponse.json({ error: "Unable to sign in. Try again later." }, { status: 429 });
     }
