@@ -57,7 +57,7 @@ export async function POST(request:Request){
    for(const row of paymentChunk){
     try{
      const code=normalizeLegacyCode(row.registrationCode);if(!code||!row.normalizedPaymentKey)continue;
-     if(await StudentFeePayment.exists({normalizedPaymentKey:row.normalizedPaymentKey})){stats.duplicatePaymentsSkipped++;continue;}
+     const priorPayment=await StudentFeePayment.findOne({normalizedPaymentKey:row.normalizedPaymentKey}).lean();if(priorPayment){if(!await FeeLedgerEntry.exists({sourceFile:row.normalizedPaymentKey,sourceRow:1}))await FeeLedgerEntry.create({studentId:priorPayment.studentId,enrollmentId:priorPayment.enrollmentId,studentIdentifier:code,kind:"PAYMENT",amountPaise:priorPayment.amountPaid,paidAt:priorPayment.paymentDate,receiptNumber:priorPayment.mrNo,paymentMethod:"UNKNOWN",source:"IMPORT",sourceFile:row.normalizedPaymentKey,sourceRow:1,createdBy:new mongoose.Types.ObjectId(actor.id)});stats.duplicatePaymentsSkipped++;continue;}
      let link=studentByCode.get(code);
      if(!link){const identifier=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();if(identifier){const linkedStudent=await Student.findById(identifier.studentId).select("masterId").lean();link={studentId:identifier.studentId as mongoose.Types.ObjectId,masterId:(linkedStudent?.masterId as mongoose.Types.ObjectId)||new mongoose.Types.ObjectId()};}}
      if(!link){
