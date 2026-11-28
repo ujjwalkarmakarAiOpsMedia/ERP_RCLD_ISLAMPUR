@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Model, type InferSchemaType } from "mongoose";
 const studentSchema=new Schema({
   studentNumber:{type:String,unique:true,sparse:true,index:true},
+  regnNo:{type:String,trim:true,index:true}, normalizedStCode:{type:String,trim:true,index:true}, previousCodes:{type:[String],default:[]}, totalFee:{type:Number,default:0}, totalPaid:{type:Number,default:0}, dueAmount:{type:Number,default:0}, feeStatus:{type:String,enum:["Paid","Partial","Not Paid"],default:"Not Paid"}, mobileNumber:{type:String,trim:true}, guardianContactNumber:{type:String,trim:true}, alternatePhoneNumber:{type:String,trim:true}, wardVillage:{type:String,trim:true}, postOffice:{type:String,trim:true}, policeStation:{type:String,trim:true}, district:{type:String,trim:true}, pinCode:{type:String,trim:true}, legacyStatus:{type:String,enum:["LEGACY","CURRENT"]}, currentCourse:{type:String,trim:true}, admissionDate:{type:Date}, formNumber:{type:String,trim:true}, masterId:{type:Schema.Types.ObjectId,ref:"StudentMaster",index:true}, hasPhoto:{type:Boolean,default:false},
   idCardNumber:{type:String,trim:true,unique:true,sparse:true,index:true},
   fullName:{type:String,required:true,trim:true,maxlength:160,index:true},
   dateOfBirth:{type:Date},
