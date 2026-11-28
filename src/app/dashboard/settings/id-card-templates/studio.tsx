@@ -29,7 +29,7 @@ const initial:Template[] = [
 export default function ICardTemplateStudio(){
  const [items,setItems]=useState<Template[]>(initial),[selected,setSelected]=useState(0),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
  const current=items[selected];
- useEffect(()=>{fetch("/api/id-card-templates").then(r=>r.ok?r.json():null).then(data=>{if(data?.items?.length)setItems(data.items)}).catch(()=>{});},[]);
+ useEffect(()=>{fetch("/api/id-card-templates").then(r=>r.ok?r.json():null).then(data=>{if(data?.items?.length){const saved=data.items as Template[];const merged=initial.map(base=>{const override=saved.find(x=>x.key===base.key);return override?{...base,...override}:base});const extras=saved.filter(x=>!initial.some(base=>base.key===x.key));setItems([...merged,...extras])}}).catch(()=>{});},[]);
  const update=(patch:Partial<Template>)=>setItems(old=>old.map((x,i)=>i===selected?{...x,...patch}:x));
  const updateField=(index:number,patch:Partial<Field>)=>update({fields:current.fields.map((f,i)=>i===index?{...f,...patch}:f)});
  const save=async()=>{setBusy(true);setNotice("");try{const response=await fetch("/api/id-card-templates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(current)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Save failed");setNotice("Template settings saved.");}catch(e){setNotice(e instanceof Error?e.message:"Unable to save.");}finally{setBusy(false)}};
