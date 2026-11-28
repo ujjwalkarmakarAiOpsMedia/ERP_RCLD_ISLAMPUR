@@ -21,7 +21,7 @@ export async function POST(request:Request){
  let actorId="";
  try{
   const actor=await requirePermission("students.create");actorId=actor.id;const body=await request.json() as {batchId?:string};if(!body.batchId)return NextResponse.json({error:"A staged batchId is required."},{status:400});
-  await connectToDatabase();const stages=await StudentImportStaging.find({batchId:body.batchId}).sort({kind:1,chunkNo:1}).lean();const meta=stages.find(x=>x.kind==="META");if(!meta)return NextResponse.json({error:"Import staging batch was not found."},{status:404});if(meta.status==="COMMITTED")return NextResponse.json({success:true,alreadyCommitted:true,stats:meta.counts});
+  await connectToDatabase();const stages=await StudentImportStaging.find({batchId:body.batchId,createdBy:actor.id}).sort({kind:1,chunkNo:1}).lean();const meta=stages.find(x=>x.kind==="META");if(!meta)return NextResponse.json({error:"Import staging batch was not found."},{status:404});if(meta.status==="COMMITTED")return NextResponse.json({success:true,alreadyCommitted:true,stats:meta.counts});
   await StudentImportStaging.updateMany({batchId:body.batchId},{$set:{status:"COMMITTING"}});
   const students=(stages.flatMap(x=>x.kind==="STUDENTS"?x.studentRows:[]) as any[]).sort((a,b)=>String(a.admissionDate||"").localeCompare(String(b.admissionDate||"")));const payments=stages.flatMap(x=>x.kind==="PAYMENTS"?x.paymentRows:[]) as any[];
   const stats={studentsCreated:0,studentsMatched:0,enrollmentsCreated:0,legacyStudentsCreated:0,paymentsCreated:0,duplicatePaymentsSkipped:0,errors:[] as string[]};
