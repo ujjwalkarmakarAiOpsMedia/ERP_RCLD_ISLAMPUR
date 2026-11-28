@@ -10,7 +10,8 @@ const makeTemplate=(key:string,name:string,matcher:string,file:string):Template=
   {key:"name",label:"Student name",x:8,y:62,width:84,fontSize:16,color:"#111827",weight:"bold",align:"center",visible:true},
   {key:"registration",label:"Registration number",x:8,y:69,width:84,fontSize:12,color:"#111827",weight:"normal",align:"center",visible:true},
   {key:"course",label:"Course / semester",x:8,y:75,width:84,fontSize:12,color:"#111827",weight:"normal",align:"center",visible:true},
-  {key:"phone",label:"Mobile number",x:8,y:81,width:84,fontSize:11,color:"#111827",weight:"normal",align:"center",visible:true}
+  {key:"phone",label:"Mobile number",x:8,y:81,width:84,fontSize:11,color:"#111827",weight:"normal",align:"center",visible:true},
+  {key:"idCardNumber",label:"ID card number",x:8,y:86,width:84,fontSize:10,color:"#111827",weight:"normal",align:"center",visible:true}
  ],active:true
 });
 const initial:Template[] = [
