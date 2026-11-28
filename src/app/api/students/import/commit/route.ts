@@ -23,7 +23,7 @@ export async function POST(request:Request){
   const actor=await requirePermission("students.create");actorId=actor.id;const body=await request.json() as {batchId?:string};if(!body.batchId)return NextResponse.json({error:"A staged batchId is required."},{status:400});
   await connectToDatabase();const stages=await StudentImportStaging.find({batchId:body.batchId}).sort({kind:1,chunkNo:1}).lean();const meta=stages.find(x=>x.kind==="META");if(!meta)return NextResponse.json({error:"Import staging batch was not found."},{status:404});if(meta.status==="COMMITTED")return NextResponse.json({success:true,alreadyCommitted:true,stats:meta.counts});
   await StudentImportStaging.updateMany({batchId:body.batchId},{$set:{status:"COMMITTING"}});
-  const students=stages.flatMap(x=>x.kind==="STUDENTS"?x.studentRows:[]) as any[];const payments=stages.flatMap(x=>x.kind==="PAYMENTS"?x.paymentRows:[]) as any[];
+  const students=(stages.flatMap(x=>x.kind==="STUDENTS"?x.studentRows:[]) as any[]).sort((a,b)=>String(a.admissionDate||"").localeCompare(String(b.admissionDate||"")));const payments=stages.flatMap(x=>x.kind==="PAYMENTS"?x.paymentRows:[]) as any[];
   const stats={studentsCreated:0,studentsMatched:0,enrollmentsCreated:0,legacyStudentsCreated:0,paymentsCreated:0,duplicatePaymentsSkipped:0,errors:[] as string[]};
   const studentByCode=new Map<string,{studentId:mongoose.Types.ObjectId;masterId:mongoose.Types.ObjectId}>();
   for(const chunk of batches(students)){
@@ -36,7 +36,7 @@ export async function POST(request:Request){
      const identityKey=identity(name,father);
      if(!master)master=await StudentMaster.findOne({identityKey});
      if(!student&&master?.studentId)student=await Student.findById(master.studentId);
-     if(!master){master=await StudentMaster.create({fullName:name,fatherName:father,identityKey,primaryStCode:code,currentStCode:code,allRegistrationCodes:[code],previousCodes:[]});}
+     if(!master){master=await StudentMaster.create({fullName:name,fatherName:father,identityKey,primaryStCode:code,currentStCode:code,currentAdmissionDate:date(row.admissionDate),allRegistrationCodes:[code],previousCodes:[]});}
      if(!student){student=await Student.create({fullName:name,fatherName:father||undefined,dateOfBirth:date(row.dateOfBirth),gender:row.gender==="M"?"M":row.gender==="F"?"F":"UNSPECIFIED",phoneNumbers:row.phoneNumbers||[],mobileNumber:row.mobileNumber||undefined,guardianContactNumber:row.guardianContactNumber||undefined,address:row.address||undefined,wardVillage:row.parsedAddress?.wardVillage||undefined,postOffice:row.parsedAddress?.postOffice||undefined,policeStation:row.parsedAddress?.policeStation||undefined,district:row.parsedAddress?.district||undefined,pinCode:row.parsedAddress?.pinCode||undefined,qualification:row.qualification||undefined,regnNo:code,normalizedStCode:code,admissionDate:date(row.admissionDate),formNumber:row.formNumber||undefined,masterId:master._id,source:"IMPORT",sourceReferences:[body.batchId],legacyStatus:"CURRENT"});master.studentId=student._id;stats.studentsCreated++;}
      if(!linked){await StudentIdentifier.updateOne({normalizedCode:code},{$setOnInsert:{studentId:student._id,code,normalizedCode:code,type:"LEGACY_STUDENT",source:"IMPORT",isPrimary:!master.primaryStCode}},{upsert:true});}
      const course=String(row.courseLabel||"Previous Course (Legacy)").trim();const fee=courseFeeForLegacyLabel(course);const adm=date(row.admissionDate);
@@ -44,9 +44,9 @@ export async function POST(request:Request){
      let enrollment=existing;
      if(!enrollment){enrollment=await StudentEnrollment.create({studentId:student._id,masterId:master._id,stCode:code,course,courseCategory:category(course),semesterLabel:course,admissionDate:adm,feeConfig:{totalFeePaise:fee.totalFeePaise},summary:{totalFeePaise:fee.totalFeePaise??0,totalPaidPaise:0,dueAmountPaise:fee.totalFeePaise??0,feeStatus:fee.totalFeePaise===0?"Paid":"Not Paid"},source:"IMPORT"});stats.enrollmentsCreated++;}
      await Enrollment.updateOne({studentId:student._id,registrationCode:code},{$setOnInsert:{studentId:student._id,courseNameSnapshot:course,registrationCode:code,admissionDate:adm,status:"ACTIVE",source:"IMPORT",sourceReference:body.batchId}},{upsert:true});
-     const codes=[...new Set([...(master.allRegistrationCodes||[]),code])];const latestIsNew=!master.currentStCode||((adm?.getTime()||0)>0&&(adm?.getTime()||0)>((master.updatedAt as Date|undefined)?.getTime()||0));
+     const codes=[...new Set([...(master.allRegistrationCodes||[]),code])];const latestIsNew=!master.currentAdmissionDate||(!!adm&&adm.getTime()>new Date(master.currentAdmissionDate).getTime());
      const current=latestIsNew?code:(master.currentStCode||code);const previous=codes.filter(x=>x!==current);
-     await StudentMaster.updateOne({_id:master._id},{$set:{currentStCode:current,allRegistrationCodes:codes,previousCodes:previous,studentId:student._id},$addToSet:{enrollments:{stCode:code,course,enrollmentId:enrollment._id,admissionDate:adm}}});
+     await StudentMaster.updateOne({_id:master._id},{$set:{currentStCode:current,currentAdmissionDate:latestIsNew?adm:master.currentAdmissionDate,allRegistrationCodes:codes,previousCodes:previous,studentId:student._id},$addToSet:{enrollments:{stCode:code,course,enrollmentId:enrollment._id,admissionDate:adm}}});
      await Student.updateOne({_id:student._id},{$set:{normalizedStCode:current,regnNo:current,previousCodes:previous,currentCourse:latestIsNew?course:student.currentCourse,admissionDate:latestIsNew?adm:student.admissionDate}});
      studentByCode.set(code,{studentId:student._id,masterId:master._id});
     }catch(e){stats.errors.push("Student row "+row.sourceRow+": "+(e instanceof Error?e.message:"write failed"));}
