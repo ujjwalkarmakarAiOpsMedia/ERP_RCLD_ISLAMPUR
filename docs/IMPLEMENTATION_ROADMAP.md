@@ -1,47 +1,47 @@
 # Implementation roadmap and persistent build context
 
 ## Confirmed owner decisions
-Next.js App Router + TypeScript strict; MongoDB/Mongoose; Cloudinary; Vercel first for testing; Hostinger Node.js Web Hosting later; one `main` branch; staff Super Admin/Employee login initially; student/guardian login disabled initially; JPG-only ID cards; uploaded ZIP is reference/assets only, never copied wholesale.
+Next.js App Router + TypeScript strict; MongoDB/Mongoose; Cloudinary; Vercel first for testing; Hostinger Node.js Web Hosting later; one `main` branch; staff Super Admin/Employee login initially; student/guardian login disabled initially; JPG-only ID cards. Uploaded ZIP is the reference for pages, workflows and legacy behavior, not a codebase to copy wholesale.
 
-The master prompt originally described PostgreSQL/Drizzle and Docker hosting. The owner later explicitly chose MongoDB/Mongoose and Hostinger Node.js Web Hosting. These newer decisions are authoritative and the trade-off is documented in `docs/DECISIONS.md`.
+## Required navigation
+All 17 requested dashboard routes are present: Dashboard, AI Copilot, Students, Pending Admissions, I-Cards, ID Card Issue, Employees, Batches & Timetable, Courses, Course Content, Subjects, Attendance, Marketing CRM, Referrals, Task Assignment, Dropouts & Movement, Reports & Analytics.
 
 ## Delivery status
 ### S0 — Foundation
 - [x] Next.js/TypeScript skeleton, login routing, environment and MongoDB helpers
-- [x] Staff login/logout APIs, bcrypt, signed cookie, session-version validation and one-time Super Admin bootstrap
-- [x] Student, identifier, enrollment and fee ledger schemas
-- [x] Permission-protected student listing API and page
-- [ ] MFA, opaque revocable sessions, full audit platform, secure file service, i18n, auth matrix and CI validation
+- [x] Staff login/logout APIs and Super Admin bootstrap
+- [x] Student, identifier, enrollment, fee ledger and course schemas
+- [x] Permission-protected student/course API foundations and catalogue screens
+- [ ] MFA, opaque revocable sessions, full audit platform, secure file service and complete CI validation
 
-### S1 — Admissions core
-- [ ] Paper-form admission workflow, completeness/pending queue, Student 360 and immutable history
-- [ ] Universal Excel import pipeline with preview, duplicate resolution, idempotent commit and reconciliation
-- [ ] CRM leads/referrals, public enquiry and certificate verification
+### S1 — Admissions
+- [ ] Registration workflow, completeness rules, pending review and Student 360
+- [ ] Universal workbook import, staging, preview, duplicate resolution and idempotent commit
+- [ ] CRM leads/referrals and follow-up pipeline
 
 ### S2 — Academics and timetable
-- [x] Course master schema, permission-protected list/create API and catalogue page
-- [x] Appendix B deterministic 7-day × 10-hour timetable generator
-- [x] Standalone timetable assertion script and npm test command
-- [ ] Course edit/deactivate, subjects, chapters, terms, batches, series, constrained scheduling and roster movement history
+- [x] Course master schema, permission-protected list/create API and catalogue
+- [x] Appendix B weekly timetable generator and assertion script
+- [ ] Course editing, subjects, chapters, course content, batches, series, faculty assignment, conflict-safe scheduling and roster history
 
-### S3 — Finance
-- [x] Integer-paise fee ledger schema (service-level immutability intent)
-- [ ] Fee plans, counter, receipts, discount approval, refund/reversal, day close and payment import
+### S3 — Student identity cards
+- [ ] Versioned template studio, course templates, JPG rendering, issue counter and reprint register
 
-### S4 — Attendance, HR, tasks, notifications
-- [ ] Student/employee attendance, leave, employee directory, tasks and notifications
+### S4 — Attendance, HR and operations
+- [ ] Student/employee attendance, leave, employee CRUD, roles, task assignment and notifications
 
-### S5 — Exams, certificates, ID cards and portals
-- [ ] Exams, results, certificates, verification, ID-card studio/JPG issue register and feature-flagged student/guardian portal
+### S5 — Finance and lifecycle
+- [ ] Fee plans, counter, receipts, discount approval, refund/reversal, day close, expenses, dropout and rejoining workflows
 
-### S6 — Accounts, payroll and reports
-- [ ] Unified income/expense, payroll, dashboards and report exports
+### S6 — Reports and AI
+- [ ] Permission-scoped reports and exports
+- [ ] AI Copilot with authorized retrieval, source citations, read-only default and confirmed writes
 
-### S7 — AI and release hardening
-- [ ] Permission-filtered AI copilot, security review, load/accessibility tests, backup/restore and deployment rehearsal
+### S7 — Release hardening
+- [ ] Permission matrix tests, integration tests, accessibility, load tests, backup/restore and deployment rehearsal
 
-## Latest instruction
-Owner requests every page and file to be completed and project context updated after every batch. Continue in verified, incremental commits; do not mark a screen complete if its business workflow is not implemented.
+## Latest ZIP review and route batch
+Reviewed the ZIP and inventoried all requested routes plus legacy sub-pages/API workflow groups. Added route workspaces for AI Copilot, pending admissions, I-Cards, ID card issue, employees, batches, course content, subjects, attendance, marketing CRM, referrals, task assignment, dropouts and reports. Expanded dashboard navigation to expose all requested routes. These route pages define work areas and disclose missing integrations; they are not yet operational CRUD workflows.
 
-## Latest batch
-Added Course schema, permission-protected GET/POST API, database-backed course catalogue, Appendix B timetable generator and assertion script. DCPP fee remains unset because the supplied master prompt says it is not set. Runtime test, install, lint, typecheck and production build remain unverified.
+## Quality gate follow-up
+CI at commit `f12d9ae` failed typecheck because the inferred lean Course type did not expose `_id`. The course list React key is changed to the unique course code. Re-run typecheck, lint, timetable assertions and production build on this batch.

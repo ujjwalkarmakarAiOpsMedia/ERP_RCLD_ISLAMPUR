@@ -57,7 +57,7 @@ export default async function CoursesPage() {
       ) : (
         <div className="course-grid">
           {courses.map((course) => (
-            <article className="course-card" key={String(course._id)}>
+            <article className="course-card" key={course.code}>
               <div className="course-card-top">
                 <span className="course-code">{course.code}</span>
                 <span className={course.active ? "course-active" : "course-inactive"}>
