@@ -2,10 +2,10 @@ import {NextResponse} from "next/server";
 import mongoose from "mongoose";
 import {requirePermission} from "@/lib/auth";
 import {connectToDatabase} from "@/lib/db";
-import Student from "@/models/Student";
+import Student,{type StudentDocument} from "@/models/Student";
 import StudentIdentifier from "@/models/StudentIdentifier";
 import Enrollment from "@/models/Enrollment";
-import StudentMaster from "@/models/StudentMaster";
+import StudentMaster,{type StudentMasterDocument} from "@/models/StudentMaster";
 import StudentEnrollment from "@/models/StudentEnrollment";
 import StudentFeePayment from "@/models/StudentFeePayment";
 import StudentImportStaging from "@/models/StudentImportStaging";
@@ -34,7 +34,7 @@ export async function POST(request:Request){
     try{
      const code=normalizeLegacyCode(row.registrationCode);const name=String(row.fullName||"").trim();const father=String(row.fatherName||"").trim();if(!code||!name)continue;
      const linked=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();
-     let master:Awaited<ReturnType<typeof StudentMaster.findOne>>=null;let student:Awaited<ReturnType<typeof Student.findById>>=null;
+     let master:mongoose.HydratedDocument<StudentMasterDocument>|null=null;let student:mongoose.HydratedDocument<StudentDocument>|null=null;
      if(linked){student=await Student.findById(linked.studentId);if(student){master=student.masterId?await StudentMaster.findById(student.masterId):null;stats.studentsMatched++;}}
      const identityKey=identity(name,father);
      if(!master)master=await StudentMaster.findOne({identityKey});
@@ -59,7 +59,7 @@ export async function POST(request:Request){
    const paymentOps:Parameters<typeof StudentFeePayment.bulkWrite>[0]=[];const ledgerDocs:Parameters<typeof FeeLedgerEntry.bulkWrite>[0]=[];
    for(const row of paymentChunk){
     try{
-     const code=normalizeLegacyCode(row.registrationCode);if(!code||!row.normalizedPaymentKey)continue;
+     const code=normalizeLegacyCode(row.registrationCode);if(!code||!row.normalizedPaymentKey||!row.paymentDate){stats.errors.push("Payment row "+row.sourceRow+": missing registration code, payment key or payment date.");continue;}
      const priorPayment=await StudentFeePayment.findOne({normalizedPaymentKey:row.normalizedPaymentKey}).lean();if(priorPayment){if(!await FeeLedgerEntry.exists({sourceFile:row.normalizedPaymentKey,sourceRow:1}))await FeeLedgerEntry.create({studentId:priorPayment.studentId,enrollmentId:priorPayment.enrollmentId,studentIdentifier:code,kind:"PAYMENT",amountPaise:priorPayment.amountPaid,paidAt:priorPayment.paymentDate,receiptNumber:priorPayment.mrNo,paymentMethod:"UNKNOWN",source:"IMPORT",sourceFile:row.normalizedPaymentKey,sourceRow:1,createdBy:new mongoose.Types.ObjectId(actor.id)});stats.duplicatePaymentsSkipped++;continue;}
      let link=studentByCode.get(code);
      if(!link){const identifier=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();if(identifier){const linkedStudent=await Student.findById(identifier.studentId).select("masterId fullName fatherName").lean();let masterId=linkedStudent?.masterId as mongoose.Types.ObjectId|undefined;if(linkedStudent&&!masterId){const identityKey=identity(linkedStudent.fullName,linkedStudent.fatherName||"");let master=await StudentMaster.findOne({identityKey});if(!master)master=await StudentMaster.create({fullName:linkedStudent.fullName,fatherName:linkedStudent.fatherName||"",identityKey,primaryStCode:code,currentStCode:code,allRegistrationCodes:[code],previousCodes:[]});master.studentId=identifier.studentId;await master.save();masterId=master._id as mongoose.Types.ObjectId;await Student.updateOne({_id:identifier.studentId},{$set:{masterId}});}if(masterId)link={studentId:identifier.studentId as mongoose.Types.ObjectId,masterId};}}
