@@ -3,19 +3,28 @@ import { useEffect, useMemo, useState } from "react";
 
 type Field = {key:string;label:string;x:number;y:number;width:number;fontSize:number;color:string;weight:"normal"|"bold";align:"left"|"center"|"right";visible:boolean};
 type Template = {key:string;name:string;courseMatcher:string;background:string;width:number;height:number;photo:{x:number;y:number;width:number;height:number};fields:Field[];active:boolean};
-const initial:Template[] = [
- {key:"cfk-sem-1",name:"Coding for Kids — SM I",courseMatcher:"SM I",background:"/assets/icardtemplates/ID%20Card%20Sem-1.jpg",width:638,height:1011,photo:{x:9,y:27,width:28,height:28},fields:[
+const makeTemplate=(key:string,name:string,matcher:string,file:string):Template=>({
+ key,name,courseMatcher:matcher,background:"/assets/icardtemplates/"+encodeURIComponent(file),width:638,height:1011,
+ photo:{x:9,y:27,width:28,height:28},
+ fields:[
   {key:"name",label:"Student name",x:8,y:62,width:84,fontSize:16,color:"#111827",weight:"bold",align:"center",visible:true},
   {key:"registration",label:"Registration number",x:8,y:69,width:84,fontSize:12,color:"#111827",weight:"normal",align:"center",visible:true},
   {key:"course",label:"Course / semester",x:8,y:75,width:84,fontSize:12,color:"#111827",weight:"normal",align:"center",visible:true},
   {key:"phone",label:"Mobile number",x:8,y:81,width:84,fontSize:11,color:"#111827",weight:"normal",align:"center",visible:true}
- ],active:true},
- {key:"diploma",name:"Diploma / Other Courses",courseMatcher:"*",background:"/assets/icardtemplates/ID%20Card%20Diploma.jpg",width:638,height:1011,photo:{x:9,y:27,width:28,height:28},fields:[
-  {key:"name",label:"Student name",x:8,y:62,width:84,fontSize:16,color:"#111827",weight:"bold",align:"center",visible:true},
-  {key:"registration",label:"Registration number",x:8,y:69,width:84,fontSize:12,color:"#111827",weight:"normal",align:"center",visible:true},
-  {key:"course",label:"Course",x:8,y:75,width:84,fontSize:12,color:"#111827",weight:"normal",align:"center",visible:true},
-  {key:"phone",label:"Mobile number",x:8,y:81,width:84,fontSize:11,color:"#111827",weight:"normal",align:"center",visible:true}
- ],active:true}
+ ],active:true
+});
+const initial:Template[] = [
+ makeTemplate("cfk-sm-1","Coding for Kids — SM I","SM I","ID Card Sem-1.jpg"),
+ makeTemplate("cfk-sm-2","Coding for Kids — SM II","SM II","ID Card Sem-2.jpg"),
+ makeTemplate("cfk-sm-3","Coding for Kids — SM III","SM III","ID Card Sem-3.jpg"),
+ makeTemplate("cfk-sm-4","Coding for Kids — SM IV","SM IV","ID Card Sem-4.jpg"),
+ makeTemplate("cfk-sm-5","Coding for Kids — SM V","SM V","ID Card Sem-5.jpg"),
+ makeTemplate("cfk-sm-6","Coding for Kids — SM VI","SM VI","ID Card Sem-6.jpg"),
+ makeTemplate("robotics-1","Robotics 1st Year","ROBOTICS 1ST YEAR","ID Card Robotics 1st year.jpg"),
+ makeTemplate("robotics-2","Robotics 2nd Year","ROBOTICS 2ND YEAR","ID Card Robotics 2nd year.jpg"),
+ makeTemplate("robotics-3","Robotics 3rd Year","ROBOTICS 3RD YEAR","ID Card Robotics 3rd year.jpg"),
+ makeTemplate("school-course","School Course","SCHOOL COURSE","ID Card School Course.jpg"),
+ makeTemplate("diploma","Diploma / Other Courses","*","ID Card Diploma.jpg")
 ];
 export default function ICardTemplateStudio(){
  const [items,setItems]=useState<Template[]>(initial),[selected,setSelected]=useState(0),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
