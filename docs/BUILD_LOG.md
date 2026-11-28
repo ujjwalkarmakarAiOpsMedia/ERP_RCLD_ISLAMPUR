@@ -15,3 +15,9 @@
 - Refuses unauthenticated requests and refuses creation once any Super Admin exists; password is hashed with bcrypt.
 - CLI bootstrap minimum password length aligned to 8 characters for temporary initial credentials.
 - Remove all four `SUPER_ADMIN_*` variables and redeploy immediately after successful bootstrap. No account reset or overwrite is possible.
+
+## 2026-11-28 — Repairable protected Super Admin bootstrap and diagnostics
+- Updated the protected bootstrap route to expose a bearer-token-protected, non-secret account diagnostic (database connection, configured account existence, role, status and Super Admin count).
+- Bootstrap now creates the configured account or repairs that exact configured email by refreshing its bcrypt hash, promoting it to SUPER_ADMIN and reactivating it.
+- It refuses to overwrite a different existing Super Admin. This permits recovery from an earlier setup attempt without granting an unrestricted account-reset endpoint.
+- Requires deployment redeploy after code/environment changes; remove all temporary bootstrap variables immediately after successful setup.
