@@ -33,8 +33,8 @@ export async function POST(request:Request){
    for(const row of chunk){
     try{
      const code=normalizeLegacyCode(row.registrationCode);const name=String(row.fullName||"").trim();const father=String(row.fatherName||"").trim();if(!code||!name)continue;
-     let linked=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();
-     let master:any=null;let student:any=null;
+     const linked=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();
+     let master:Awaited<ReturnType<typeof StudentMaster.findOne>>=null;let student:Awaited<ReturnType<typeof Student.findById>>=null;
      if(linked){student=await Student.findById(linked.studentId);if(student){master=student.masterId?await StudentMaster.findById(student.masterId):null;stats.studentsMatched++;}}
      const identityKey=identity(name,father);
      if(!master)master=await StudentMaster.findOne({identityKey});
