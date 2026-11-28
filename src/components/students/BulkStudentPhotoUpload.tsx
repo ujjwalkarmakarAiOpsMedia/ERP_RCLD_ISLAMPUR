@@ -28,7 +28,7 @@ export default function BulkStudentPhotoUpload() {
     <div className="bulk-photo-drop">
       <div className="bulk-photo-icon"><ImagePlus size={24}/></div>
       <h2>Match student photos by student code</h2>
-      <p>Select multiple images or an entire folder. Each image filename (without extension) must exactly match a student's registration/student code.</p>
+      <p>Select multiple images or an entire folder. Each image filename (without extension) must exactly match a student&apos;s registration/student code.</p>
       <label className="primary-action bulk-photo-select"><UploadCloud size={16}/> Choose photos / folder
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => {setFiles(Array.from(event.target.files || []));setSummary(null);setResults([]);}}/>
       </label>
