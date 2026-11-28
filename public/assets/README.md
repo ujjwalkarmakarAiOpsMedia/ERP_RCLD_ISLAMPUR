@@ -1,3 +1,10 @@
-# RCLD Islampur assets
+# RCLD brand assets
 
-Upload the institute logo as `logo.png` in this folder. The application loads it from `/assets/logo.png` on login and dashboard pages. Add approved ID-card template source files here with descriptive names. The ID-card template editor and JPG issuing pipeline are still being implemented. Do not commit private student photographs or identity documents.
+## Official logo
+- Primary logo: `public/assets/rcld-logo.png`
+- Public URL: `/assets/rcld-logo.png`
+- Shared component: `components/RCLDLogo.js`
+
+The PNG in this folder is cropped directly from the official RCLD emblem shown in the approved student registration template image. The student registration print form and ERP branding use the shared component.
+
+To replace the logo in future, overwrite `rcld-logo.png` with the new official artwork and keep the filename unchanged.
