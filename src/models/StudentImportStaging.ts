@@ -1,0 +1,3 @@
+import mongoose,{Schema,type Model} from "mongoose";
+const schema=new Schema({batchId:{type:String,required:true,unique:true,index:true},fileName:{type:String,required:true},status:{type:String,enum:["PREVIEWED","COMMITTING","COMMITTED","FAILED"],default:"PREVIEWED",index:true},studentRows:{type:[Schema.Types.Mixed],default:[]},paymentRows:{type:[Schema.Types.Mixed],default:[]},counts:{type:Schema.Types.Mixed,default:{}},warnings:{type:[Schema.Types.Mixed],default:[]},createdBy:{type:Schema.Types.ObjectId,ref:"User",required:true},committedAt:Date},{timestamps:true});
+const StudentImportStaging=(mongoose.models.StudentImportStaging as Model<any>)||mongoose.model("StudentImportStaging",schema);export default StudentImportStaging;
