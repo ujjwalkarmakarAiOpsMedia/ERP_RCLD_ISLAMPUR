@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "bootstrap:admin": "tsx scripts/bootstrap-super-admin.ts",
-    "test:timetable": "tsx scripts/test-timetable.ts"
+    "test:timetable": "tsx scripts/test-timetable.ts",
+    "test:student-import": "tsx scripts/test-student-import.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
