@@ -59,7 +59,7 @@ export async function POST(request: Request) {
         }
         const buffer = Buffer.from(await file.arrayBuffer());
         const photoUrl = await uploadImage(buffer, `student-${String(identifiers[0].studentId)}`);
-        await Student.updateOne({ _id: identifiers[0].studentId }, { $set: { photoUrl, updatedBy: new mongoose.Types.ObjectId(actor.id) } });
+        await Student.updateOne({ _id: identifiers[0].studentId }, { $set: { photoUrl, hasPhoto: true, updatedBy: new mongoose.Types.ObjectId(actor.id) } });
         results.push({ filename: file.name, code, status: "MATCHED", studentName: student.fullName });
       } catch {
         results.push({ filename: file.name, code, status: "ERROR", message: "The image could not be stored. Retry this file." });
