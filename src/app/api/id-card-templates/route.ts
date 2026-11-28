@@ -22,9 +22,8 @@ const bodySchema = z.object({
 export async function GET() {
   try {
     const user = await requireUser();
-    if (user.role !== "SUPER_ADMIN") return NextResponse.json({error:"Super admin access required."},{status:403});
     await connectToDatabase();
-    const templates = await IdCardTemplate.find().sort({name:1}).lean();
+    const templates = await IdCardTemplate.find(user.role === "SUPER_ADMIN" ? {} : {active:true}).sort({name:1}).lean();
     return NextResponse.json({items: templates.map(t=>({...t,id:String(t._id)}))});
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
