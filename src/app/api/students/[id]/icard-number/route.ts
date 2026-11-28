@@ -13,7 +13,7 @@ export async function POST(_request:Request,{params}:{params:Promise<{id:string}
   await connectToDatabase();
   const student=await Student.findById(id);if(!student)return NextResponse.json({error:"Student not found."},{status:404});
   if(student.idCardNumber)return NextResponse.json({idCardNumber:student.idCardNumber,existing:true});
-  const counter=await IdCardCounter.findOneAndUpdate({key:"RCLD/ID-NO"},{$inc:{value:1}},{upsert:true,new:true,setDefaultsOnInsert:true});
+  const counter=await IdCardCounter.findOneAndUpdate({key:"RCLD/ID-NO"},{$inc:{value:1}},{upsert:true,new:true});
   const number="RCLD/ID-NO/"+String(counter.value).padStart(4,"0");
   const assigned=await Student.findOneAndUpdate({_id:id,$or:[{idCardNumber:{$exists:false}},{idCardNumber:null},{idCardNumber:""}]},{$set:{idCardNumber:number}},{new:true});
   if(!assigned){const latest=await Student.findById(id).select("idCardNumber").lean();return NextResponse.json({idCardNumber:latest?.idCardNumber||null,existing:true});}
