@@ -47,7 +47,7 @@ export async function POST(request:Request){
      const codes=[...new Set([...(master.allRegistrationCodes||[]),code])];const latestIsNew=!master.currentAdmissionDate||(!!adm&&adm.getTime()>new Date(master.currentAdmissionDate).getTime());
      const current=latestIsNew?code:(master.currentStCode||code);const previous=codes.filter(x=>x!==current);
      await StudentMaster.updateOne({_id:master._id},{$set:{currentStCode:current,currentAdmissionDate:latestIsNew?adm:master.currentAdmissionDate,allRegistrationCodes:codes,previousCodes:previous,studentId:student._id},$addToSet:{enrollments:{stCode:code,course,enrollmentId:enrollment._id,admissionDate:adm}}});
-     await Student.updateOne({_id:student._id},{$set:{normalizedStCode:current,regnNo:current,previousCodes:previous,currentCourse:latestIsNew?course:student.currentCourse,admissionDate:latestIsNew?adm:student.admissionDate}});
+     await Student.updateOne({_id:student._id},{$set:{masterId:master._id,normalizedStCode:current,regnNo:current,previousCodes:previous,currentCourse:latestIsNew?course:student.currentCourse,admissionDate:latestIsNew?adm:student.admissionDate}});
      studentByCode.set(code,{studentId:student._id,masterId:master._id});
     }catch(e){stats.errors.push("Student row "+row.sourceRow+": "+(e instanceof Error?e.message:"write failed"));}
    }
