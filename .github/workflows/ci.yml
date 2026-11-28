@@ -26,5 +26,7 @@ jobs:
         run: npm run lint
       - name: Timetable rule assertions
         run: npm run test:timetable
+      - name: Legacy student import assertions
+        run: npm run test:student-import
       - name: Production build
         run: npm run build
