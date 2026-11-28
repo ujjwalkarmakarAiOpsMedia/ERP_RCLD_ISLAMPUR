@@ -1,0 +1,3 @@
+import mongoose,{Schema,type Model} from "mongoose";
+const schema=new Schema({batchId:{type:String,required:true,index:true},fileName:{type:String,required:true},actorId:{type:Schema.Types.ObjectId,ref:"User",required:true},status:{type:String,enum:["COMMITTED","FAILED"],required:true},stats:{type:Schema.Types.Mixed,default:{}},warnings:{type:[Schema.Types.Mixed],default:[]},startedAt:Date,completedAt:Date},{timestamps:true});
+const ImportLog=(mongoose.models.ImportLog as Model<any>)||mongoose.model("ImportLog",schema);export default ImportLog;
