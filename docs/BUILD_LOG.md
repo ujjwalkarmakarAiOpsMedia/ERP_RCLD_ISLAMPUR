@@ -1,9 +1,10 @@
 # Build log
 
-## 2026-11-28 — ZIP route inventory and dashboard navigation
-- Inspected `RCLD_ISLAMPUR-main.zip` page tree, API route tree, models and shared student profile components.
-- Identified all 17 requested dashboard routes and documented legacy workflows in `docs/ZIP_PAGE_INVENTORY.md`.
-- Added shared `ModuleWorkspace` and route pages for AI Copilot, pending admissions, I-Cards, ID card issue, employees, batches, course content, subjects, attendance, marketing CRM, referrals, task assignment, dropouts and reports.
-- Expanded dashboard navigation to expose the requested navigation groups.
-- New pages currently describe module work areas and clearly disclose integrations not yet migrated. They are route foundations, not completed database workflows.
-- Corrected the Courses list key to use the unique course code rather than inferred `_id`, addressing the most recent CI typecheck diagnostic.
+## 2026-11-28 — Sign-in diagnosis, assets and student records
+- Sign-in API now validates required environment configuration and returns distinct safe error codes for missing configuration, database availability, invalid credentials/rate limiting and session creation.
+- Added `/api/health/ready`; it attempts the MongoDB connection and reports only configuration presence/validity, never secret values.
+- Added shared `BrandLogo` component loading `/assets/logo.png` with a fallback icon.
+- Created `public/assets/` with README instructions for logo and future ID-card template assets.
+- Added manual student registration UI/API, unique registration-code validation, student directory links and Student 360 profile with identifiers, enrolments and available fee-ledger history.
+- No student workbook or private student data was committed.
+- Remaining modules and staged Excel import are still open; route presence alone is not considered completion.
