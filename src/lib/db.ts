@@ -1,3 +1,4 @@
+import { setServers } from "node:dns";
 import mongoose from "mongoose";
 import { getEnv } from "@/lib/env";
 
@@ -9,12 +10,26 @@ global.mongooseCache = cache;
 
 export async function connectToDatabase(): Promise<typeof mongoose> {
   if (cache.conn) return cache.conn;
+
   if (!cache.promise) {
-    cache.promise = mongoose.connect(getEnv().MONGODB_URI, {
+    const env = getEnv();
+    const dnsServers = env.MONGODB_DNS_SERVERS
+      ?.split(",")
+      .map((server) => server.trim())
+      .filter(Boolean);
+
+    // Optional override for networks whose default DNS resolver refuses SRV queries.
+    // Leave unset to use the hosting platform's normal DNS configuration.
+    if (dnsServers?.length) {
+      setServers(dnsServers);
+    }
+
+    cache.promise = mongoose.connect(env.MONGODB_URI, {
       bufferCommands: false,
       serverSelectionTimeoutMS: 10_000,
     });
   }
+
   try {
     cache.conn = await cache.promise;
     return cache.conn;
