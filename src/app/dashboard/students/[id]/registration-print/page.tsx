@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import PrintButton from "@/components/PrintButton";
 import { requirePermission } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import Student from "@/models/Student";
@@ -16,7 +17,7 @@ export default async function RegistrationPrintPage({params}:{params:Promise<{id
  ]);
  const phone=student.phoneNumbers?.[0]||"";
  return <main className="registration-print">
-  <div className="print-actions"><button onClick="window.print()" className="print-button">Print registration form</button><a href={`/dashboard/students/${id}`}>Back to student</a></div>
+  <div className="print-actions"><PrintButton label="Print registration form" /><a href={`/dashboard/students/${id}`}>Back to student</a></div>
   <article className="form-sheet">
    <header className="form-header"><div className="logo-mark">RCLD</div><div><h1>RASHTRIYA COMPUTER LITERACY DRIVE</h1><h2>Student Registration Form</h2><strong>RCLD Islampur</strong></div></header>
    <section><h3>Office / Registration Details <span>To be filled by HO</span></h3><div className="office-grid"><p>AEC Code <b>RCLD/ISL-001</b></p><p>Course and course code <b>{enrollment?.courseNameSnapshot||""}</b></p><p>Registration No (AEC) <b>{identifier?.code||enrollment?.registrationCode||""}</b></p><p>Date <b>{enrollment?.admissionDate?new Date(enrollment.admissionDate).toLocaleDateString("en-IN"):""}</b></p><p>Reference <b></b></p><p>Form No. <b></b></p><p>Registration No. (HO) <b></b></p></div></section>
