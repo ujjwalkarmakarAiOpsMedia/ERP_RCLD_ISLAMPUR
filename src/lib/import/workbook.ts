@@ -21,7 +21,7 @@ export function workbookSheets(buffer:Buffer,fileName:string){
  const student=sheets.find(s=>has(s.headers,"St_Code")&&has(s.headers,"St_Name"))??sheets[0];
  const payment=sheets.find(s=>s!==student&&has(s.headers,"Amt_Paid")&&has(s.headers,"MR_No"));
  const mapping=(headers:string[],fields:string[])=>Object.fromEntries(fields.map(field=>[field,headers.find(h=>aliases[field]?.some(a=>norm(a)===norm(h)))??""]));
- return {fileName,sheets:sheets.map(({rows,...meta})=>meta),studentSheet:student?.name??"",paymentSheet:payment?.name??"",studentMapping:mapping(student?.headers??[],STUDENT_FIELDS),paymentMapping:mapping(payment?.headers??[],PAYMENT_FIELDS),_rows:sheets};
+ return {fileName,sheets:sheets.map(s=>({name:s.name,headers:s.headers,sampleRows:s.sampleRows})),studentSheet:student?.name??"",paymentSheet:payment?.name??"",studentMapping:mapping(student?.headers??[],STUDENT_FIELDS),paymentMapping:mapping(payment?.headers??[],PAYMENT_FIELDS),_rows:sheets};
 }
 export function mapRows(rows:Record<string,unknown>[],mapping:Record<string,string>,fields:string[]){
  return rows.map(row=>Object.fromEntries(fields.map(field=>[field,row[mapping[field]]??""])));
