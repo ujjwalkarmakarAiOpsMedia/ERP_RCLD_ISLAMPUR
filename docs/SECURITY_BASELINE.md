@@ -1,54 +1,24 @@
-# Security baseline and production blockers
+# Security baseline
 
-## 1. Required controls
+## Authentication milestone (implemented in repository; not yet externally tested)
 
-- Strong, explicitly configured secrets; no default or fallback Super Admin credentials.
-- One-time CLI Super Admin creation with a strong password and mandatory MFA enrollment before production.
-- Roles and permissions stored in MongoDB; never inferred from employee designation or department text.
-- Deny-by-default authorization on every server route and server action, including reads and exports.
-- Record-level access checks for student, employee, batch and financial records.
-- Password hashing with a vetted Argon2id implementation (or a reviewed migration path).
-- HTTP-only, Secure, SameSite session cookies with revocation and bounded lifetime.
-- Login rate limiting, progressive lockout and generic authentication errors.
-- Zod validation of route inputs, query parameters, upload metadata and import options.
-- Audit records for role changes, fee changes, discounts, refunds, exports, status transitions and imports.
-- Financial history is append-only; corrections are compensating entries with a reason.
-- Private student documents are not exposed through public Cloudinary URLs. Serve access-controlled signed URLs.
-- Validate upload size, MIME type and file signature; strip EXIF from photos where appropriate.
-- Excel parsing occurs server-side with row, file-size and processing-time limits. Reject macros and do not evaluate formulas.
-- Keep secrets, local env files, private student data and database dumps out of Git.
+- Passwords are stored as bcrypt hashes (cost 12); plaintext passwords are never persisted.
+- Staff sessions use signed HS256 JWTs in HTTP-only, SameSite=Lax cookies; production cookies are Secure.
+- Session claims include a database-backed session version. Disabling an account or incrementing its session version invalidates existing sessions when server-side user data is checked.
+- Login resolves the user's actual database role; the browser cannot select or elevate a role.
+- Login failures use generic responses and a MongoDB-backed per-IP/per-identifier lock window. For multi-region production, place a trusted edge/WAF rate limit in front of the application as an additional control.
+- Dashboard middleware verifies the signature before allowing the route; server components must still call getCurrentUser/requirePermission for database status, revocation and authorization.
+- Super Admin bootstrap is a one-time CLI script requiring private environment variables and refusing to create another Super Admin once one exists.
 
-## 2. Reference ZIP security findings
+## Required before production
 
-The supplied reference ZIP contains development routes under `app/api/dev/*`, fallback Super Admin credentials in the login implementation, a development fallback auth secret, legacy plain-text password compatibility and incomplete route-level permission enforcement. These are reference-project risks and must not be copied into the new application.
+1. Generate a unique random AUTH_SECRET (at least 32 characters) and keep it in the hosting secret manager.
+2. Use a MongoDB database user restricted to the application database; require TLS and enable provider backups.
+3. Configure trusted proxy/IP handling and edge rate limiting for the actual Hostinger/Vercel deployment.
+4. Add CSRF/origin checks to every state-changing cookie-authenticated endpoint as APIs are added.
+5. Add audit events for employee creation, role/permission changes, financial changes, imports, refunds and template edits.
+6. Add MFA for privileged accounts and a password reset process before production use.
+7. Never expose MongoDB/Cloudinary credentials to client components.
+8. Test session invalidation, account disablement, brute-force lockout, backup restoration and authorization boundaries.
 
-The ZIP's `.env.example` also contains a MongoDB connection string with credential-like material rather than a safe placeholder. Treat the credential as exposed: rotate the MongoDB database-user password and review database access logs/network access. The new repository must use placeholders only.
-
-The ZIP includes the npm `xlsx` dependency. The new implementation must use ExcelJS, as required by the current build specification.
-
-## 3. Environment variable policy
-
-Create `.env.example` with placeholders only, such as:
-
-- `MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>`
-- `AUTH_SECRET=<generate-a-long-random-secret>`
-- `CLOUDINARY_CLOUD_NAME=`
-- `CLOUDINARY_API_KEY=`
-- `CLOUDINARY_API_SECRET=`
-- `GROQ_API_KEY=` (optional; never required for deterministic imports)
-
-Validate required production variables at startup and fail closed if absent or weak. Never commit `.env`, `.env.local`, credentials, tokens or private datasets.
-
-## 4. Release gates
-
-Do not call the application production-ready until:
-
-- Every API route has an explicit permission and record-scope check.
-- Super Admin privilege escalation and IDOR tests pass.
-- Login, logout, session revocation and password reset are tested.
-- Student documents require authorized access.
-- Excel imports are idempotent and reconcile row counts and amounts.
-- Financial correction and duplicate payment tests pass.
-- `npm run lint`, `npm run typecheck` and `npm run build` pass.
-- Browser tests cover core workflows on desktop and mobile.
-- A MongoDB backup and restore drill is documented.
+This milestone is not a security certification or production-readiness sign-off.

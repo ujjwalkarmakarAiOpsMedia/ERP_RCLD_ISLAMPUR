@@ -1,45 +1,35 @@
 # RCLD Islampur ERP
 
-A production-oriented institute ERP for RCLD Islampur, Islampur, West Bengal, India.
+Institute operations ERP for RCLD Islampur, Islampur, West Bengal, India.
 
-## Confirmed architecture
-
+## Stack and deployment
 - Next.js App Router + TypeScript
 - MongoDB + Mongoose
-- Cloudinary for durable uploads
-- ExcelJS for spreadsheet import/export
-- Vercel for initial testing
-- Hostinger Node.js Web Hosting as the later hosting target
-- One Git branch: `main`
+- Cloudinary for durable media
+- ExcelJS planned for workbook import/export
+- Vercel for first testing; Hostinger Node.js Web Hosting as the later hosting target
+- Single Git branch: `main`
 
-## Product scope
+## Current delivery status
+The repository contains the application foundation and an initial staff authentication milestone. The sign-in API uses bcrypt password hashes, signed HTTP-only sessions, database-backed account status/session-version checks, and a one-time CLI bootstrap for the first Super Admin. Employee and Super Admin roles are loaded from MongoDB, never trusted from the browser. The dashboard is a real protected route but its operational modules are still under implementation; it deliberately does not show invented KPIs.
 
-The initial route is an internal staff login experience. Super Admin and Employee access are first; Student/Guardian login remains a future module controlled by Super Admin. Public website and online admission are not part of the initial entry experience.
+**This is not yet a complete ERP or production release.** Student/admission workflows, historical Excel reconciliation, fees/finance ledger, course/batch scheduling, attendance, employee administration UI, reports, ID-card studio, audit trail, MFA/password reset and end-to-end tests remain outstanding. Do not import or operate on live student/financial records until these are implemented and tested.
 
-The core data model separates a canonical Student from their multiple Identifiers, Enrollments and immutable Fee Ledger entries. A student profile must aggregate all linked registration codes and payments without losing enrollment-level balances or source history.
+## Setup
+1. Install Node.js 20.9 or later.
+2. Copy `.env.example` to `.env.local` and set `MONGODB_URI` and a cryptographically random `AUTH_SECRET` of at least 32 characters.
+3. Run `npm install`.
+4. Set `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` (minimum 12 characters) in the private shell environment, then run `npm run bootstrap:admin` exactly once. Remove those bootstrap variables afterwards.
+5. Run `npm run dev`; open `/login`.
 
-## Current implementation status
-
-The repository is at the foundation milestone. The Next.js application shell, responsive login experience, environment schema, MongoDB connection helper and database health endpoint are scaffolded. Authentication, operational modules, imports, finance and ID-card generation are not yet implemented or production verified. Do not use this scaffold with real student data until the security and authentication milestones are complete.
-
-## Local development
-
-1. Use Node.js 20.9 or later.
-2. Copy `.env.example` to `.env.local` and supply private credentials.
-3. Install dependencies with `npm install`.
-4. Run `npm run dev`.
-5. Check `/api/health` to verify MongoDB connectivity.
-
-Required environment variables: `MONGODB_URI`, `AUTH_SECRET`. Cloudinary variables are required when upload functionality is enabled. Never commit `.env.local`, credentials, database dumps or student records.
+Never commit secrets, database dumps or student data. Restrict MongoDB credentials to the application database and enable backups.
 
 ## Hostinger Node.js Web Hosting
-
-The application must remain stateless: MongoDB stores application data and Cloudinary stores uploaded files. Do not depend on local disk persistence, Docker, PM2 access, or a permanently running background worker. Scheduled and long-running work must use supported external scheduling or request-driven processing, with idempotent jobs. Confirm the Node.js version and Next.js deployment support in the Hostinger control panel before production migration. Keep Vercel and Hostinger environment variables configured separately.
+Keep the application stateless: MongoDB stores records and Cloudinary stores uploads. Do not rely on local disk persistence, Docker, root access, PM2 or a permanently running worker. Confirm supported Node.js and Next.js deployment mode in the current hPanel before release; the repository's standalone configuration does not by itself prove plan compatibility. Configure environment variables separately for each environment.
 
 ## Documentation
-
-- [Architecture decisions](docs/DECISIONS.md)
-- [Historical Excel import specification](docs/DATA_IMPORT_SPEC.md)
+- [Decisions](docs/DECISIONS.md)
+- [Import specification](docs/DATA_IMPORT_SPEC.md)
 - [Security baseline](docs/SECURITY_BASELINE.md)
-- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-- [Hostinger deployment notes](docs/HOSTINGER_DEPLOYMENT.md)
+- [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+- [Hostinger deployment](docs/HOSTINGER_DEPLOYMENT.md)
