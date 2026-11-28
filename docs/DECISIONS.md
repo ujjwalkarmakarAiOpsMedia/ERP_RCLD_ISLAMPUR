@@ -13,7 +13,7 @@
 | Database | MongoDB + Mongoose |
 | File storage | Cloudinary |
 | First deployment | Vercel for testing |
-| Later deployment | Hostinger |
+| Later deployment | Hostinger Node.js Web Hosting (not VPS) |
 | Git workflow | Work directly on one integration branch: `main` |
 | Initial sign-in | Super Admin and Employee |
 | Student sign-in | Future capability; disabled until enabled/configured by Super Admin |
