@@ -80,7 +80,7 @@ export async function POST(request:Request){
     stats.duplicatePaymentsSkipped+=paymentOps.length-(result.upsertedCount||0);
    }
   }
-  const paidByEnrollment=await StudentFeePayment.aggregate([{$group:{_id:"$enrollmentId",paid:{$sum:"$amountPaid"}}}]);const paidMap=new Map(paidByEnrollment.map(x=>[String(x._id),x.paid]));
+  const paidByEnrollment=await FeeLedgerEntry.aggregate([{$match:{kind:"PAYMENT"}},{$group:{_id:"$enrollmentId",paid:{$sum:"$amountPaise"}}}]);const paidMap=new Map(paidByEnrollment.map(x=>[String(x._id),x.paid]));
   const allEnrollments=await StudentEnrollment.find({}).select("_id studentId summary feeConfig").lean();const totals=new Map<string,{fee:number;paid:number}>();
   for(const en of allEnrollments){const fee=Number(en.feeConfig?.totalFeePaise??0);const paid=Number(paidMap.get(String(en._id))??0);const due=Math.max(0,fee-paid);await StudentEnrollment.updateOne({_id:en._id},{$set:{"summary.totalFeePaise":fee,"summary.totalPaidPaise":paid,"summary.dueAmountPaise":due,"summary.feeStatus":due===0?"Paid":paid>0?"Partial":"Not Paid"}});const k=String(en.studentId);const t=totals.get(k)||{fee:0,paid:0};t.fee+=fee;t.paid+=paid;totals.set(k,t);}
   for(const [id,t] of totals){const due=Math.max(0,t.fee-t.paid);await Student.updateOne({_id:id},{$set:{totalFee:t.fee/100,totalPaid:t.paid/100,dueAmount:due/100,feeStatus:due===0?"Paid":t.paid>0?"Partial":"Not Paid"}});}
