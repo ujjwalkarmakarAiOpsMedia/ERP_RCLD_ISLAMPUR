@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import PrintButton from "@/components/PrintButton";
 import { requirePermission } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import Student from "@/models/Student";
@@ -15,7 +16,7 @@ export default async function FeeReceiptPage({params}:{params:Promise<{id:string
  const [enrollment,allPayments]=await Promise.all([Enrollment.findOne({studentId:id,status:"ACTIVE"}).sort({createdAt:-1}).lean(),FeeLedgerEntry.find({studentId:id,kind:"PAYMENT",paidAt:{$lte:entry.paidAt}}).select("amountPaise").lean()]);
  const totalPaid=allPayments.reduce((s,x)=>s+x.amountPaise,0);
  const mode=({CASH:"Cash",UPI:"UPI",BANK_TRANSFER:"Bank Transfer",CARD:"Card",CHEQUE:"Cheque",DD:"Demand Draft",OTHER:"Other",UNKNOWN:"Not recorded"} as Record<string,string>)[entry.paymentMethod]||entry.paymentMethod;
- return <main className="receipt-print"><div className="print-actions"><button onClick="window.print()" className="print-button">Print fee receipt</button><a href={`/dashboard/students/${id}`}>Back to student</a></div><article className="receipt-sheet">
+ return <main className="receipt-print"><div className="print-actions"><PrintButton label="Print fee receipt" /><a href={`/dashboard/students/${id}`}>Back to student</a></div><article className="receipt-sheet">
   <header><div className="receipt-logo">RCLD</div><div><h1>RASHTRIYA COMPUTER LITERACY DRIVE</h1><h2>STUDENT FEE RECEIPT</h2></div><aside><b>Payment Date</b><span>{new Date(entry.paidAt).toLocaleDateString("en-IN")}</span><b>Receipt No:</b><span>{entry.receiptNumber||"Not assigned"}</span></aside></header>
   <div className="receipt-strip"><b>RCLD-ISLAMPUR</b><b>AEC Code:- RCLD/ISL-001</b><b>Deshbandhu Para Islampur</b></div>
   <div className="receipt-two"><section><h3>STUDENT DETAILS</h3><p>Student Name <b>{student.fullName}</b><span>Mobile No <b>{student.phoneNumbers?.[0]||""}</b></span></p><p>Course Name <b>{enrollment?.courseNameSnapshot||""}</b><span>Enrolment No <b>{enrollment?.registrationCode||entry.studentIdentifier||""}</b></span></p><p>Address <b>{student.address||""}</b></p></section><section><h3>COURSE FEE BREAKUP</h3><p>Total Fees <b>Not recorded</b></p><p>Fees Paid <b>{money(totalPaid)}</b></p><p>Amount Due <b>Not recorded</b></p></section></div>
