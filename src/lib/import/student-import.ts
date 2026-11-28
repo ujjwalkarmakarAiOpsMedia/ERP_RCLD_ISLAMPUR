@@ -75,6 +75,11 @@ export function parseLegacyAddress(value: unknown): ParsedAddress {
     else if (/^(DIST|DISTRICT)\b/i.test(line)) result.district = clean;
     else if (!result.wardVillage && !/^\d{6}$/.test(line)) result.wardVillage = line;
   }
+  const capture=(pattern:RegExp)=>{const match=raw.match(pattern);return match?.[1]?.trim().replace(/[;,]+$/,"")||"";};
+  result.wardVillage=capture(/(?:VILL(?:AGE)?|WARD|TOWN)\s*[:.-]?\s*([^\n,;]+)/i)||result.wardVillage;
+  result.postOffice=capture(/(?:P\.?O\.?|POST OFFICE)\s*[:.-]?\s*([^\n,;]+?)(?=\s+(?:P\.?S\.?|POLICE STATION|DIST\.?|DISTRICT)\b|[,;\n]|$)/i)||result.postOffice;
+  result.policeStation=capture(/(?:P\.?S\.?|POLICE STATION)\s*[:.-]?\s*([^\n,;]+?)(?=\s+(?:DIST\.?|DISTRICT)\b|[,;\n]|$)/i)||result.policeStation;
+  result.district=capture(/(?:DIST\.?|DISTRICT)\s*[:.-]?\s*([^\n,;]+)/i)||result.district;
   const pin = raw.match(/\b\d{6}\b/);
   if (pin) result.pinCode = pin[0];
   return result;
