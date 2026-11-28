@@ -29,7 +29,7 @@ function choose(course:string,list:CardTemplate[]){
 }
 export default function StudentICardRenderer({student}:Props){
  const canvas=useRef<HTMLCanvasElement>(null);const [list,setList]=useState<CardTemplate[]>(templates);const [chosen,setChosen]=useState("");const [status,setStatus]=useState("Preparing card preview…");const [cardNumber,setCardNumber]=useState(student.idCardNumber);
- useEffect(()=>{if(!cardNumber){fetch(window.location.pathname.replace(/^\\/dashboard\\/students\\/([^/]+)\\/id-card$/, "/api/students/$1/icard-number"),{method:"POST"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.idCardNumber)setCardNumber(data.idCardNumber)}).catch(()=>{})}},[cardNumber]);
+ useEffect(()=>{if(!cardNumber){const studentId=window.location.pathname.split("/")[3];if(!studentId)return;fetch(`/api/students/${encodeURIComponent(studentId)}/icard-number`,{method:"POST"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.idCardNumber)setCardNumber(data.idCardNumber)}).catch(()=>{})}},[cardNumber]);
  useEffect(()=>{fetch("/api/id-card-templates").then(r=>r.ok?r.json():null).then(data=>{if(data?.items?.length){const saved=data.items as CardTemplate[];const merged=templates.map(base=>{const override=saved.find(x=>x.key===base.key);return override?{...base,...override}:base}).filter(x=>x.active);const extras=saved.filter(x=>!templates.some(base=>base.key===x.key)&&x.active);setList([...merged,...extras])}}).catch(()=>{});},[]);
  const automatic=useMemo(()=>choose(student.course,list),[student.course,list]);
  const selected=list.find(x=>x.key===chosen)||automatic;
