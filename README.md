@@ -1,56 +1,45 @@
 # RCLD Islampur ERP
 
-Production ERP for RCLD Islampur, Islampur, West Bengal, India.
+A production-oriented institute ERP for RCLD Islampur, Islampur, West Bengal, India.
 
-## Product direction
+## Confirmed architecture
 
-The application starts as an internal ERP. The first screen is the staff login experience with separate Super Admin and Employee sign-in paths. Student/Guardian login is a future module that remains disabled until Super Admin enables and configures it.
+- Next.js App Router + TypeScript
+- MongoDB + Mongoose
+- Cloudinary for durable uploads
+- ExcelJS for spreadsheet import/export
+- Vercel for initial testing
+- Hostinger Node.js Web Hosting as the later hosting target
+- One Git branch: `main`
 
-The system is designed around one unified student identity, multiple course/semester enrollments and registration identifiers, a transaction-level fee ledger, configurable course fees, dynamic permissions, and operational reporting based on persisted MongoDB data.
+## Product scope
 
-## Confirmed technology decisions
+The initial route is an internal staff login experience. Super Admin and Employee access are first; Student/Guardian login remains a future module controlled by Super Admin. Public website and online admission are not part of the initial entry experience.
 
-| Area | Decision |
-|---|---|
-| Framework | Next.js App Router |
-| Language | TypeScript, strict mode |
-| Database | MongoDB with Mongoose |
-| Uploads | Cloudinary |
-| Hosting phase 1 | Vercel |
-| Hosting phase 2 | Hostinger |
-| Git integration branch | `main` only |
-| Initial access | Super Admin and Employee |
-| Future access | Student/Guardian, controlled by Super Admin |
-| ID card output | JPG download only |
-| Excel processing | ExcelJS with mapping, validation, preview and controlled commit |
+The core data model separates a canonical Student from their multiple Identifiers, Enrollments and immutable Fee Ledger entries. A student profile must aggregate all linked registration codes and payments without losing enrollment-level balances or source history.
 
-MongoDB is the selected database. PostgreSQL/Drizzle references in the older v1 planning document are superseded. The newer MongoDB/Mongoose specification and the owner's explicit decision take precedence.
+## Current implementation status
 
-## Start here
+The repository is at the foundation milestone. The Next.js application shell, responsive login experience, environment schema, MongoDB connection helper and database health endpoint are scaffolded. Authentication, operational modules, imports, finance and ID-card generation are not yet implemented or production verified. Do not use this scaffold with real student data until the security and authentication milestones are complete.
 
-- [Architecture and decisions](docs/DECISIONS.md)
-- [Excel import and historical data mapping](docs/DATA_IMPORT_SPEC.md)
+## Local development
+
+1. Use Node.js 20.9 or later.
+2. Copy `.env.example` to `.env.local` and supply private credentials.
+3. Install dependencies with `npm install`.
+4. Run `npm run dev`.
+5. Check `/api/health` to verify MongoDB connectivity.
+
+Required environment variables: `MONGODB_URI`, `AUTH_SECRET`. Cloudinary variables are required when upload functionality is enabled. Never commit `.env.local`, credentials, database dumps or student records.
+
+## Hostinger Node.js Web Hosting
+
+The application must remain stateless: MongoDB stores application data and Cloudinary stores uploaded files. Do not depend on local disk persistence, Docker, PM2 access, or a permanently running background worker. Scheduled and long-running work must use supported external scheduling or request-driven processing, with idempotent jobs. Confirm the Node.js version and Next.js deployment support in the Hostinger control panel before production migration. Keep Vercel and Hostinger environment variables configured separately.
+
+## Documentation
+
+- [Architecture decisions](docs/DECISIONS.md)
+- [Historical Excel import specification](docs/DATA_IMPORT_SPEC.md)
 - [Security baseline](docs/SECURITY_BASELINE.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-
-## Reference project
-
-The supplied `RCLD_ISLAMPUR-main.zip` is a business-process and asset reference only. Its code, schemas and folder structure are not to be copied wholesale. Existing course, batch, series, timetable, student, fee, receipt and ID-card workflows should be studied and reimplemented against the decisions in this repository.
-
-## Local setup
-
-The application scaffold is not yet delivered. Setup commands and required environment variables will be documented with the first runnable application milestone. Never put live credentials, student records, database dumps or private documents in Git.
-
-## Data integrity rules
-
-- One person has one canonical Student profile.
-- A person may have multiple identifiers and multiple Enrollments.
-- Each payment is a separate immutable ledger entry linked to the relevant student and, when known, the enrollment/registration code.
-- Legacy receipt numbers are retained as source references; they are not assumed globally unique.
-- Money is stored as integer paise and calculated on the server.
-- Corrections use audited reversal/adjustment entries, not silent edits.
-- AI may suggest spreadsheet column mappings, but it must never invent student facts, merge identities automatically, or decide financial values.
-
-## Delivery status
-
-This repository currently contains the initial README only plus the project decision and planning documents. The production application, automated tests and deployment are not yet implemented or verified. Feature status must be updated only after end-to-end tests pass.
+- [Hostinger deployment notes](docs/HOSTINGER_DEPLOYMENT.md)
