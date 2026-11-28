@@ -64,7 +64,7 @@ export async function POST(request:Request){
     }
     let enrollment=await StudentEnrollment.findOne({stCode:code});if(!enrollment){enrollment=await StudentEnrollment.create({studentId:link.studentId,masterId:link.masterId,stCode:code,course:"Previous Course (Legacy)",courseCategory:"LEGACY",semesterLabel:"LEGACY",feeConfig:{totalFeePaise:null},summary:{totalFeePaise:0,totalPaidPaise:0,dueAmountPaise:0,feeStatus:"Not Paid"},status:"LEGACY",source:"IMPORT"});}
     await StudentFeePayment.create({normalizedPaymentKey:row.normalizedPaymentKey,financialYear:row.financialYear||"UNKNOWN",mrNo:row.mrNo||"0",normalizedStCode:code,amountPaid:row.amountPaid,paymentDate:new Date(row.paymentDate),enrollmentId:enrollment._id,studentId:link.studentId,sourceRow:row.sourceRow,sourceFile:body.batchId});
-    await FeeLedgerEntry.updateOne({sourceFile:row.normalizedPaymentKey,sourceRow:1},{$setOnInsert:{studentId:link.studentId,enrollmentId:enrollment._id,studentIdentifier:code,kind:"PAYMENT",amountPaise:row.amountPaid,paidAt:new Date(row.paymentDate),receiptNumber:row.mrNo,paymentMethod:"UNKNOWN",source:"IMPORT",sourceFile:row.normalizedPaymentKey,sourceRow:1,createdBy:new mongoose.Types.ObjectId(actor.id)}},{upsert:true});
+    await FeeLedgerEntry.create({studentId:link.studentId,enrollmentId:enrollment._id,studentIdentifier:code,kind:"PAYMENT",amountPaise:row.amountPaid,paidAt:new Date(row.paymentDate),receiptNumber:row.mrNo,paymentMethod:"UNKNOWN",source:"IMPORT",sourceFile:row.normalizedPaymentKey,sourceRow:1,createdBy:new mongoose.Types.ObjectId(actor.id)});
     stats.paymentsCreated++;
    }catch(e){stats.errors.push("Payment row "+row.sourceRow+": "+(e instanceof Error?e.message:"write failed"));}
   }
