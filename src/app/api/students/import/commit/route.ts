@@ -52,21 +52,33 @@ export async function POST(request:Request){
     }catch(e){stats.errors.push("Student row "+row.sourceRow+": "+(e instanceof Error?e.message:"write failed"));}
    }
   }
-  for(const row of payments){
-   try{
-    const code=normalizeLegacyCode(row.registrationCode);if(!code||!row.normalizedPaymentKey)continue;
-    if(await StudentFeePayment.exists({normalizedPaymentKey:row.normalizedPaymentKey})){stats.duplicatePaymentsSkipped++;continue;}
-    let link=studentByCode.get(code);if(!link){const identifier=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();if(identifier)link={studentId:identifier.studentId as mongoose.Types.ObjectId,masterId:new mongoose.Types.ObjectId()};}
-    if(!link){
+  for(const paymentChunk of batches(payments,300)){
+   const paymentOps:any[]=[];const ledgerDocs:any[]=[];
+   for(const row of paymentChunk){
+    try{
+     const code=normalizeLegacyCode(row.registrationCode);if(!code||!row.normalizedPaymentKey)continue;
+     if(await StudentFeePayment.exists({normalizedPaymentKey:row.normalizedPaymentKey})){stats.duplicatePaymentsSkipped++;continue;}
+     let link=studentByCode.get(code);
+     if(!link){const identifier=await StudentIdentifier.findOne({normalizedCode:code}).select("studentId").lean();if(identifier){const linkedStudent=await Student.findById(identifier.studentId).select("masterId").lean();link={studentId:identifier.studentId as mongoose.Types.ObjectId,masterId:(linkedStudent?.masterId as mongoose.Types.ObjectId)||new mongoose.Types.ObjectId()};}}
+     if(!link){
       const name=String(row.studentName||"Unknown Legacy Student").trim();const key=identity(name,"");let master=await StudentMaster.findOne({identityKey:key});if(!master)master=await StudentMaster.create({fullName:name,fatherName:"",identityKey:key,primaryStCode:code,currentStCode:code,allRegistrationCodes:[code],previousCodes:[]});
       let student=master.studentId?await Student.findById(master.studentId):null;if(!student){student=await Student.create({fullName:name,regnNo:code,normalizedStCode:code,masterId:master._id,source:"IMPORT",sourceReferences:[body.batchId],legacyStatus:"LEGACY"});master.studentId=student._id;await master.save();stats.legacyStudentsCreated++;}
       await StudentIdentifier.updateOne({normalizedCode:code},{$setOnInsert:{studentId:student._id,code,normalizedCode:code,type:"LEGACY_STUDENT",source:"IMPORT"}},{upsert:true});link={studentId:student._id,masterId:master._id};
-    }
-    let enrollment=await StudentEnrollment.findOne({stCode:code});if(!enrollment){enrollment=await StudentEnrollment.create({studentId:link.studentId,masterId:link.masterId,stCode:code,course:"Previous Course (Legacy)",courseCategory:"LEGACY",semesterLabel:"LEGACY",feeConfig:{totalFeePaise:null},summary:{totalFeePaise:0,totalPaidPaise:0,dueAmountPaise:0,feeStatus:"Not Paid"},status:"LEGACY",source:"IMPORT"});}
-    await StudentFeePayment.create({normalizedPaymentKey:row.normalizedPaymentKey,financialYear:row.financialYear||"UNKNOWN",mrNo:row.mrNo||"0",normalizedStCode:code,amountPaid:row.amountPaid,paymentDate:new Date(row.paymentDate),enrollmentId:enrollment._id,studentId:link.studentId,sourceRow:row.sourceRow,sourceFile:body.batchId});
-    await FeeLedgerEntry.create({studentId:link.studentId,enrollmentId:enrollment._id,studentIdentifier:code,kind:"PAYMENT",amountPaise:row.amountPaid,paidAt:new Date(row.paymentDate),receiptNumber:row.mrNo,paymentMethod:"UNKNOWN",source:"IMPORT",sourceFile:row.normalizedPaymentKey,sourceRow:1,createdBy:new mongoose.Types.ObjectId(actor.id)});
-    stats.paymentsCreated++;
-   }catch(e){stats.errors.push("Payment row "+row.sourceRow+": "+(e instanceof Error?e.message:"write failed"));}
+     }
+     let enrollment=await StudentEnrollment.findOne({stCode:code});if(!enrollment){enrollment=await StudentEnrollment.create({studentId:link.studentId,masterId:link.masterId,stCode:code,course:"Previous Course (Legacy)",courseCategory:"LEGACY",semesterLabel:"LEGACY",feeConfig:{totalFeePaise:null},summary:{totalFeePaise:0,totalPaidPaise:0,dueAmountPaise:0,feeStatus:"Not Paid"},status:"LEGACY",source:"IMPORT"});}
+     const payment={normalizedPaymentKey:row.normalizedPaymentKey,financialYear:row.financialYear||"UNKNOWN",mrNo:row.mrNo||"0",normalizedStCode:code,amountPaid:row.amountPaid,paymentDate:new Date(row.paymentDate),enrollmentId:enrollment._id,studentId:link.studentId,sourceRow:row.sourceRow,sourceFile:body.batchId};
+     paymentOps.push({updateOne:{filter:{normalizedPaymentKey:row.normalizedPaymentKey},update:{$setOnInsert:payment},upsert:true}});
+     ledgerDocs.push({studentId:link.studentId,enrollmentId:enrollment._id,studentIdentifier:code,kind:"PAYMENT",amountPaise:row.amountPaid,paidAt:new Date(row.paymentDate),receiptNumber:row.mrNo,paymentMethod:"UNKNOWN",source:"IMPORT",sourceFile:row.normalizedPaymentKey,sourceRow:1,createdBy:new mongoose.Types.ObjectId(actor.id)});
+    }catch(e){stats.errors.push("Payment row "+row.sourceRow+": "+(e instanceof Error?e.message:"write failed"));}
+   }
+   if(paymentOps.length){
+    const result=await StudentFeePayment.bulkWrite(paymentOps,{ordered:false});
+    const insertedIndexes=new Set(Object.keys(result.upsertedIds||{}).map(Number));
+    const ledgerOps=ledgerDocs.filter((_,index)=>insertedIndexes.has(index)).map(document=>({insertOne:{document}}));
+    if(ledgerOps.length)await FeeLedgerEntry.bulkWrite(ledgerOps,{ordered:false});
+    stats.paymentsCreated+=result.upsertedCount||0;
+    stats.duplicatePaymentsSkipped+=paymentOps.length-(result.upsertedCount||0);
+   }
   }
   const paidByEnrollment=await StudentFeePayment.aggregate([{$group:{_id:"$enrollmentId",paid:{$sum:"$amountPaid"}}}]);const paidMap=new Map(paidByEnrollment.map(x=>[String(x._id),x.paid]));
   const allEnrollments=await StudentEnrollment.find({}).select("_id studentId summary feeConfig").lean();const totals=new Map<string,{fee:number;paid:number}>();
