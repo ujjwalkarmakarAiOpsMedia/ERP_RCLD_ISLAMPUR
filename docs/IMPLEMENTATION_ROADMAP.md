@@ -1,56 +1,47 @@
-# Implementation roadmap and delivery context
+# Implementation roadmap and persistent build context
 
-Update this file after every coding prompt and milestone. A feature is complete only after tests and evidence exist.
+## Confirmed owner decisions
+Next.js App Router + TypeScript strict; MongoDB/Mongoose; Cloudinary; Vercel first for testing; Hostinger Node.js Web Hosting later; one `main` branch; staff Super Admin/Employee login initially; student/guardian login disabled initially; JPG-only ID cards; uploaded ZIP is reference/assets only, never copied wholesale.
 
-## Confirmed architecture
-Next.js App Router, TypeScript strict mode, MongoDB/Mongoose, Cloudinary, ExcelJS, Vercel for initial testing and Hostinger Node.js Web Hosting as the later hosting target. Work on `main` only. Initial access is Super Admin and Employee. Student/Guardian portal remains disabled until enabled by Super Admin. Root opens login. ID cards are JPG-only with a persistent Super Admin layout.
+The master prompt originally described PostgreSQL/Drizzle and Docker hosting. The owner later explicitly chose MongoDB/Mongoose and Hostinger Node.js Web Hosting. These newer decisions are authoritative and the trade-off is documented in `docs/DECISIONS.md`.
 
-## Milestones
+## Delivery status
+### S0 — Foundation
+- [x] Next.js/TypeScript skeleton, login routing, environment and MongoDB helpers
+- [x] Staff login/logout APIs, bcrypt, signed cookie, session-version validation and one-time Super Admin bootstrap
+- [x] Student, identifier, enrollment and fee ledger schemas
+- [x] Permission-protected student listing API and page
+- [ ] MFA, opaque revocable sessions, full audit platform, secure file service, i18n, auth matrix and CI validation
 
-### 0. Foundation
-- [x] Next.js TypeScript scaffold, environment validation and MongoDB helper
-- [x] Responsive login shell and database health endpoint
-- [ ] Install dependencies, generate lockfile, lint, typecheck, build and CI
+### S1 — Admissions core
+- [ ] Paper-form admission workflow, completeness/pending queue, Student 360 and immutable history
+- [ ] Universal Excel import pipeline with preview, duplicate resolution, idempotent commit and reconciliation
+- [ ] CRM leads/referrals, public enquiry and certificate verification
 
-### 1. Authentication foundation (code committed; tests pending)
-- [x] User model with Super Admin/Employee role, status, permissions and session version
-- [x] bcrypt password hashing and one-time CLI Super Admin bootstrap
-- [x] Signed HTTP-only session cookie and logout endpoint
-- [x] Database-backed user/session validation and role-aware server helper
-- [x] Login endpoint with generic failures and MongoDB-backed lockout window
-- [x] Dashboard route guard and functional sign-in UI
-- [ ] Automated auth tests, CSRF/origin hardening, MFA/password reset and employee admin UI
+### S2 — Academics and timetable
+- [x] Course master schema, permission-protected list/create API and catalogue page
+- [x] Appendix B deterministic 7-day × 10-hour timetable generator
+- [x] Standalone timetable assertion script and npm test command
+- [ ] Course edit/deactivate, subjects, chapters, terms, batches, series, constrained scheduling and roster movement history
 
-### 2. Student and finance domain foundation (schemas committed; workflows pending)
-- [x] Canonical Student schema with personal/contact/source provenance fields
-- [x] Separate multi-code StudentIdentifier schema
-- [x] Enrollment schema with course/batch snapshots and registration code
-- [x] Append-only FeeLedgerEntry schema in integer paise with source row/file provenance
-- [x] Permission-protected student list API and database-backed student list screen
-- [ ] Manual admission and student create/edit workflows
-- [ ] Student 360 detail page, code lookup, linked transaction history
-- [ ] Excel import wizard, duplicate review, unmatched payment queue and reconciliation
-- [ ] Ledger posting/receipt workflow, reversals and daily collection reports
+### S3 — Finance
+- [x] Integer-paise fee ledger schema (service-level immutability intent)
+- [ ] Fee plans, counter, receipts, discount approval, refund/reversal, day close and payment import
 
-### 3. Courses, batches and attendance
-- [ ] Course/subject/chapter, batch/series/schedule, faculty allocation and attendance
-- [ ] Employee directory, attendance and leave
+### S4 — Attendance, HR, tasks, notifications
+- [ ] Student/employee attendance, leave, employee directory, tasks and notifications
 
-### 4. ID card studio
-- [ ] Classify supplied templates, visual editor, versioned layouts and course assignment
-- [ ] Single/bulk JPG generation and reprint history
+### S5 — Exams, certificates, ID cards and portals
+- [ ] Exams, results, certificates, verification, ID-card studio/JPG issue register and feature-flagged student/guardian portal
 
-### 5. Institute operations
-- [ ] Expenses/accounts, CRM/tasks, exams/results/certificates, reports/exports
-- [ ] Feature-flagged Student/Guardian portal and permission-scoped AI tools
+### S6 — Accounts, payroll and reports
+- [ ] Unified income/expense, payroll, dashboards and report exports
 
-### 6. Release readiness
-- [ ] End-to-end, authorization, import and finance tests
-- [ ] Accessibility/responsive checks, Vercel smoke test and Hostinger plan-specific verification
-- [ ] Backup/restore drill, monitoring and release notes
+### S7 — AI and release hardening
+- [ ] Permission-filtered AI copilot, security review, load/accessibility tests, backup/restore and deployment rehearsal
 
-## Latest owner instruction
-"Complete the project end to end now." Continue implementing in the repository and report verified delivery status honestly. A feature is not complete merely because a screen or schema exists.
+## Latest instruction
+Owner requests every page and file to be completed and project context updated after every batch. Continue in verified, incremental commits; do not mark a screen complete if its business workflow is not implemented.
 
-## Latest implementation
-Authentication foundation and Student/Finance domain schemas are committed. Student listing is database-backed and permission-protected. Student identity and identifiers are separate; enrollments retain registration codes; fee ledger entries use integer paise and immutable append-only transaction semantics. Historical workbook import and reconciliation are not yet implemented. Dependency installation, lockfile generation, lint, typecheck, build and runtime tests have not been run through the GitHub connector.
+## Latest batch
+Added Course schema, permission-protected GET/POST API, database-backed course catalogue, Appendix B timetable generator and assertion script. DCPP fee remains unset because the supplied master prompt says it is not set. Runtime test, install, lint, typecheck and production build remain unverified.

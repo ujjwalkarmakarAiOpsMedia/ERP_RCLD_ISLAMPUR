@@ -39,3 +39,10 @@ Keep the application stateless: MongoDB stores records and Cloudinary stores upl
 - [Security baseline](docs/SECURITY_BASELINE.md)
 - [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Hostinger deployment](docs/HOSTINGER_DEPLOYMENT.md)
+
+
+## Academic catalogue and timetable foundation
+The course catalogue is served from MongoDB and protected by `courses.read`; course creation uses `courses.manage`. The weekly timetable generator follows Appendix B of the institute's master specification. Run `npm run test:timetable` to execute its deterministic assertions.
+
+## Current implementation boundary
+The presence of a model, API or page does not mean its whole business workflow is complete. Review [the roadmap](docs/IMPLEMENTATION_ROADMAP.md) and [build log](docs/BUILD_LOG.md) before operational use. Course edit/deactivation, subjects, terms, batches, conflict-safe scheduling and admissions/finance workflows are still under development.

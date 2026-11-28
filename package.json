@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "bootstrap:admin": "tsx scripts/bootstrap-super-admin.ts"
+    "bootstrap:admin": "tsx scripts/bootstrap-super-admin.ts",
+    "test:timetable": "tsx scripts/test-timetable.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
