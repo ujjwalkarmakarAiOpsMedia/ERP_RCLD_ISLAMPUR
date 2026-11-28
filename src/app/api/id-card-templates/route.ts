@@ -8,6 +8,13 @@ import { requireUser } from "@/lib/auth";
 import IdCardTemplate from "@/models/IdCardTemplate";
 
 export const runtime = "nodejs";
+type TemplateField = { key: string; label: string; x: number; y: number; width: number; fontSize: number; color: string; weight: "normal" | "bold"; align: "left" | "center" | "right"; visible: boolean };
+type TemplateApiItem = {
+  key: string; name: string; courseMatcher: string; background: string;
+  width: number; height: number;
+  photo: { x: number; y: number; width: number; height: number };
+  fields: TemplateField[]; active: boolean; id?: string;
+};
 const field = z.object({
   key: z.string().min(1).max(40), label: z.string().min(1).max(60),
   x: z.number().min(0).max(100), y: z.number().min(0).max(100), width: z.number().min(1).max(100),
@@ -31,7 +38,7 @@ export async function GET() {
       .filter(entry => entry.isFile() && /\\.(jpe?g|png|webp)$/i.test(entry.name))
       .map(entry => entry.name)
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
-    const builtIn = files.map((file, index) => {
+    const builtIn: TemplateApiItem[] = files.map((file, index) => {
       const normalized = file.toUpperCase();
       const semester = normalized.match(/SEM[- ]?(\\d+)/);
       const robotics = normalized.match(/ROBOTICS\\s+(1ST|2ND|3RD)/);
@@ -45,13 +52,38 @@ export async function GET() {
       return { key, name, courseMatcher, background: `/assets/icardtemplates/${encodeURIComponent(file)}`, width: 638, height: 1011, photo: { x: 9, y: 27, width: 28, height: 28 }, fields: [], active: true };
     });
     const savedByKey = new Map(templates.map(template => [template.key, template]));
-    const items = builtIn.map(base => {
+    const items: TemplateApiItem[] = builtIn.map(base => {
       const saved = savedByKey.get(base.key);
-      return saved ? { ...base, ...saved, background: base.background, id: String(saved._id) } : base;
-    });
+      if (!saved) return base;
+      return {
+        ...base,
+        name: saved.name,
+        courseMatcher: saved.courseMatcher,
+        width: saved.width,
+        height: saved.height,
+        photo: saved.photo ? { x: saved.photo.x, y: saved.photo.y, width: saved.photo.width, height: saved.photo.height } : base.photo,
+        fields: saved.fields.map(field => ({
+          key: field.key, label: field.label, x: field.x, y: field.y, width: field.width,
+          fontSize: field.fontSize, color: field.color, weight: field.weight, align: field.align, visible: field.visible
+        })),
+        active: saved.active,
+        id: String(saved._id)
+      };
+    }).filter(item => item.active);
     const builtInKeys = new Set(builtIn.map(template => template.key));
     for (const saved of templates) {
-      if (!builtInKeys.has(saved.key)) items.push({ ...saved, id: String(saved._id) });
+      if (!builtInKeys.has(saved.key) && saved.photo) {
+        items.push({
+          key: saved.key, name: saved.name, courseMatcher: saved.courseMatcher,
+          background: saved.background, width: saved.width, height: saved.height,
+          photo: { x: saved.photo.x, y: saved.photo.y, width: saved.photo.width, height: saved.photo.height },
+          fields: saved.fields.map(field => ({
+            key: field.key, label: field.label, x: field.x, y: field.y, width: field.width,
+            fontSize: field.fontSize, color: field.color, weight: field.weight, align: field.align, visible: field.visible
+          })),
+          active: saved.active, id: String(saved._id)
+        });
+      }
     }
     return NextResponse.json({items});
   } catch (error) {
