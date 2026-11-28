@@ -21,11 +21,8 @@ const text = (value: unknown): string => value === null || value === undefined ?
 export function normalizeLegacyCode(value: unknown): string {
   return String(value ?? "").trim().replace(/\.0$/, "");
 }
-export function cleanLegacyName(value: unknown, registrationCode?: unknown): string {
-  let name = text(value).replace(/\s+/g, " ");
-  const suffix = "_" + normalizeLegacyCode(registrationCode);
-  if (suffix !== "_" && name.toUpperCase().endsWith(suffix.toUpperCase())) name = name.slice(0, -suffix.length);
-  return name.trim().replace(/\s+/g, " ");
+export function cleanLegacyName(value: unknown, _registrationCode?: unknown): string {
+  return text(value).replace(/_\\d+\\s*$/, "").trim().replace(/\\s+/g, " ");
 }
 function normalizeForm(value: unknown): string { return text(value).replace(/\s+/g, "").toUpperCase(); }
 function excelDate(value: unknown): string {
